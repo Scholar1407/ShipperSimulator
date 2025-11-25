@@ -34,7 +34,7 @@ public class GameManager : MonoBehaviour
             Debug.Log("Một ngày mới bắt đầu!");
         }
         
-        // --- LOGIC KIỂM TRA GIỜ (Sẽ được thêm vào sau) ---
+        // [Logic kiểm tra thời gian đuổi người chơi ra khỏi các map đặc biệt] thêm sau
         // Ví dụ: if (timeOfDay >= 22.0f && MapController.Instance.IsInsideBuilding("MapYTe"))
         // { 
         //     // Đuổi người chơi ra khỏi map

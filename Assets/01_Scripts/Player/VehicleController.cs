@@ -8,7 +8,7 @@ public class VehicleController : MonoBehaviour
     public float acceleration = 8f;
     public float currentSpeed = 0f;
 
-    // Logic hỏng xe sẽ được thêm sau ở đây
+    // [Logic hỏng xe] thêm sau
 
     private Rigidbody2D rb;
     private Vector2 inputVector; // Nhận từ PlayerController
@@ -28,7 +28,7 @@ public class VehicleController : MonoBehaviour
 
     public void FixedUpdate()
     {
-        // Logic tăng giảm tốc độ dựa trên input
+        // [Logic tăng giảm tốc độ dựa trên input]
         if (inputVector.magnitude > 0)
         {
             currentSpeed = Mathf.MoveTowards(currentSpeed, maxSpeed, acceleration * Time.fixedDeltaTime); // Tăng tốc
@@ -42,5 +42,5 @@ public class VehicleController : MonoBehaviour
         rb.MovePosition(rb.position + inputVector.normalized * currentSpeed * Time.fixedDeltaTime);
     }
 
-    // Logic va chạm: OnCollisionEnter2D sẽ được thêm sau ở đây
+    // [Logic va chạm: OnCollisionEnter2D] thêm sau
 }
