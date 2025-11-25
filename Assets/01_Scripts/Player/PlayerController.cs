@@ -35,23 +35,36 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    void FixedUpdate()
+  void FixedUpdate()
+{
+    // Lấy hệ số giảm tốc độ từ StatSystem (Nếu StatSystem chưa tồn tại, mặc định là 1.0f)
+    float speedMultiplier = 1.0f;
+    if (StatSystem.Instance != null)
     {
-        float speed = isRidingVehicle ? currentVehicle.currentSpeed : baseMoveSpeed;
-
-        // Di chuyển bằng xe hoặc đi bộ
-        if (isRidingVehicle && currentVehicle != null)
-        {
-            // Nếu đang lái xe, input sẽ chuyển cho VeichicleController
-            currentVehicle.HandleInput(movementInput);
-        }
-        else
-        {
-            // Di chuyển đi bộ
-            rb.MovePosition(rb.position + movementInput.normalized * speed * Time.fixedDeltaTime);
-        }
-
+        speedMultiplier = StatSystem.Instance.GetCurrentSpeedMultiplier();
     }
+    
+    // 1. Tính toán tốc độ cơ bản
+    float currentBaseSpeed = isRidingVehicle ? currentVehicle.maxSpeed : baseMoveSpeed; // Lấy tốc độ tối đa của xe
+    
+    // 2. Giảm tốc độ theo chỉ số từ StatSystem
+    float finalSpeed = currentBaseSpeed * speedMultiplier; 
+
+    // 3. Di chuyển bằng xe hoặc đi bộ
+    if (isRidingVehicle && currentVehicle != null)
+    {
+        // Khi lái xe, PlayerController chỉ truyền Input
+        // VehicleController sẽ tự xử lý tốc độ (tăng tốc, giảm tốc)
+        currentVehicle.HandleInput(movementInput);
+    }
+    else
+    {
+        // Khi đi bộ, PlayerController tự xử lý di chuyển và áp dụng speed đã tính
+        rb.MovePosition(rb.position + movementInput.normalized * finalSpeed * Time.fixedDeltaTime);
+    }
+}
+
+
     private void ToggleVehicle()
     {
         isRidingVehicle = !isRidingVehicle;
