@@ -1,8 +1,8 @@
-﻿using System;
-using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI;
+using System.Collections.Generic;
+using System.Collections;
+using TMPro;
 
 [System.Serializable]
 public class OrderInfo
@@ -26,32 +26,32 @@ public class ShipperAppController : MonoBehaviour
 
     [Header("--- UI REFERENCES (Kéo thả UI vào đây) ---")]
     [Tooltip("Text hiển thị tên khách và giá tiền ở Current Order")]
-    public Text currentOrderInfoText;
+    public TMP_Text currentOrderInfoText;
     [Tooltip("Text hiển thị địa chỉ Pickup ở Current Order")]
-    public Text currentPickupText;
+    public TMP_Text currentPickupText;
     [Tooltip("Text hiển thị địa chỉ Dropoff ở Current Order")]
-    public Text currentDropoffText;
+    public TMP_Text currentDropoffText;
 
     [Tooltip("Button hình tin nhắn")]
     public Button messageButton;
     [Tooltip("Panel hiển thị tin nhắn bên cạnh điện thoại")]
     public GameObject messagePanel;
     [Tooltip("Text hiển thị nội dung tin nhắn")]
-    public Text messageContentText;
+    public TMP_Text messageContentText;
 
     [Tooltip("Nút Chấp nhận đơn hàng")]
     public Button actionButton; // Nút Accept/Cancel
-    public Text actionButtonText; // Text bên trong nút
+    public TMP_Text actionButtonText; // Text bên trong nút
 
     [Tooltip("Panel Bản đồ tròn ở góc trái màn hình")]
     public GameObject minimapPanel;
 
     [Header("--- UPCOMING ORDERS UI ---")]
-    public Text upcoming1Info;
-    public Text upcoming2Info;
+    public TMP_Text upcoming1Info;
+    public TMP_Text upcoming2Info;
 
     [Header("--- EARNINGS & TIME ---")]
-    public Text earningsText;
+    public TMP_Text earningsText;
     public float gameDayDurationMinutes = 20f;
 
     // --- PRIVATE VARIABLES ---
@@ -67,6 +67,9 @@ public class ShipperAppController : MonoBehaviour
 
     void Start()
     {
+        // Kiểm tra và thêm dữ liệu mẫu để tránh lỗi nếu quên nhập trong Inspector
+        ValidateData();
+
         // 1. Khởi tạo đơn hàng đầu tiên
         GenerateInitialOrders();
 
@@ -75,8 +78,8 @@ public class ShipperAppController : MonoBehaviour
         if (minimapPanel) minimapPanel.SetActive(false);
 
         // 3. Gắn sự kiện cho nút
-        actionButton.onClick.AddListener(OnActionButtonClick);
-        messageButton.onClick.AddListener(OnMessageButtonClick);
+        if (actionButton != null) actionButton.onClick.AddListener(OnActionButtonClick);
+        if (messageButton != null) messageButton.onClick.AddListener(OnMessageButtonClick);
 
         UpdateUI();
     }
@@ -94,6 +97,14 @@ public class ShipperAppController : MonoBehaviour
         }
     }
 
+    // Hàm kiểm tra để tránh lỗi ArgumentOutOfRange ở CreateRandomOrder
+    void ValidateData()
+    {
+        if (availableNames == null || availableNames.Count == 0) availableNames = new List<string>() { "Khách A", "Khách B" };
+        if (availableLocations == null || availableLocations.Count == 0) availableLocations = new List<string>() { "Điểm A", "Điểm B" };
+        if (availableMessages == null || availableMessages.Count == 0) availableMessages = new List<string>() { "Xin chào!" };
+    }
+
     #region LOGIC TẠO ĐƠN HÀNG
     void GenerateInitialOrders()
     {
@@ -106,21 +117,33 @@ public class ShipperAppController : MonoBehaviour
 
     OrderInfo CreateRandomOrder()
     {
+        // Đảm bảo list không rỗng trước khi Random
+        if (availableNames.Count == 0 || availableLocations.Count == 0) return new OrderInfo();
+
         OrderInfo newOrder = new OrderInfo();
+
+        // Random an toàn
         newOrder.customerName = availableNames[Random.Range(0, availableNames.Count)];
         newOrder.pickupLocation = availableLocations[Random.Range(0, availableLocations.Count)];
 
         // Đảm bảo điểm giao khác điểm lấy
         string dropLoc = availableLocations[Random.Range(0, availableLocations.Count)];
-        while (dropLoc == newOrder.pickupLocation && availableLocations.Count > 1)
+        // Vòng lặp chống trùng lặp (chỉ chạy nếu có ít nhất 2 địa điểm)
+        int safetyCount = 0;
+        while (dropLoc == newOrder.pickupLocation && availableLocations.Count > 1 && safetyCount < 10)
         {
             dropLoc = availableLocations[Random.Range(0, availableLocations.Count)];
+            safetyCount++;
         }
         newOrder.dropoffLocation = dropLoc;
 
-        newOrder.distanceKm = Mathf.Round(Random.Range(distanceRange.x, distanceRange.y) * 20f) / 20f;
+        newOrder.distanceKm = Mathf.Round(Random.Range(distanceRange.x, distanceRange.y) * 10f) / 10f;
         newOrder.price = Mathf.Round(Random.Range(priceRange.x, priceRange.y) / 1000f) * 1000f; // Làm tròn đơn vị nghìn
-        newOrder.messageContent = availableMessages[Random.Range(0, availableMessages.Count)];
+
+        if (availableMessages.Count > 0)
+            newOrder.messageContent = availableMessages[Random.Range(0, availableMessages.Count)];
+        else
+            newOrder.messageContent = "Vui lòng giao nhanh!";
 
         return newOrder;
     }
@@ -150,8 +173,8 @@ public class ShipperAppController : MonoBehaviour
         deliveryStep = 1; // Bắt đầu đi lấy hàng
 
         // Đổi text nút
-        actionButtonText.text = "Cancel Order";
-        actionButton.GetComponent<Image>().color = Color.red; // Đổi màu nút sang đỏ cảnh báo
+        if (actionButtonText) actionButtonText.text = "Cancel Order";
+        if (actionButton) actionButton.GetComponent<Image>().color = Color.red; // Đổi màu nút sang đỏ cảnh báo
 
         // Hiện bản đồ
         if (minimapPanel) minimapPanel.SetActive(true);
@@ -165,8 +188,8 @@ public class ShipperAppController : MonoBehaviour
         deliveryStep = 0;
 
         // Reset UI nút
-        actionButtonText.text = "Accept Orders";
-        actionButton.GetComponent<Image>().color = Color.green; // Đổi lại màu xanh
+        if (actionButtonText) actionButtonText.text = "Accept Orders";
+        if (actionButton) actionButton.GetComponent<Image>().color = Color.green; // Đổi lại màu xanh
 
         // Ẩn bản đồ
         if (minimapPanel) minimapPanel.SetActive(false);
@@ -196,21 +219,26 @@ public class ShipperAppController : MonoBehaviour
 
     void UpdateUI()
     {
+        if (currentOrder == null) return;
+
         // Cập nhật Current Order
-        currentOrderInfoText.text = $"Khách: {currentOrder.customerName} - {currentOrder.distanceKm}km\nGiá: {currentOrder.price:N0}đ";
-        currentPickupText.text = "Lấy: " + currentOrder.pickupLocation;
-        currentDropoffText.text = "Giao: " + currentOrder.dropoffLocation;
+        if (currentOrderInfoText) currentOrderInfoText.text = $"Khách: {currentOrder.customerName} - {currentOrder.distanceKm}km\nGiá: {currentOrder.price:N0}đ";
+        if (currentPickupText) currentPickupText.text = "Lấy: " + currentOrder.pickupLocation;
+        if (currentDropoffText) currentDropoffText.text = "Giao: " + currentOrder.dropoffLocation;
 
         // Cập nhật Upcoming Orders
-        upcoming1Info.text = $"#{upcomingOrders[0].price:N0}đ - {upcomingOrders[0].distanceKm}km";
-        upcoming2Info.text = $"#{upcomingOrders[1].price:N0}đ - {upcomingOrders[1].distanceKm}km";
+        if (upcomingOrders.Count >= 2)
+        {
+            if (upcoming1Info) upcoming1Info.text = $"#{upcomingOrders[0].price:N0}đ - {upcomingOrders[0].distanceKm}km";
+            if (upcoming2Info) upcoming2Info.text = $"#{upcomingOrders[1].price:N0}đ - {upcomingOrders[1].distanceKm}km";
+        }
 
         // Cập nhật thu nhập
-        earningsText.text = $"{totalEarnings:N0} đ";
+        if (earningsText) earningsText.text = $"{totalEarnings:N0} đ";
     }
     #endregion
 
-    #region LOGIC GAMEPLAY (GỌI TỪ BÊN NGOÀI)
+    #region LOGIC GAMEPLAY (GỌI TỪ BÊN NGOÀI HOẶC COLLIDER)
 
     // Hàm này gọi khi người chơi chạm vào điểm Pickup
     public void ArrivedAtPickup()
@@ -232,6 +260,24 @@ public class ShipperAppController : MonoBehaviour
         }
     }
 
+    // --- HÀM TỰ ĐỘNG XỬ LÝ VA CHẠM (Nếu Script này gắn trên Xe/Player) ---
+    private void OnTriggerEnter(Collider other)
+    {
+        // Nếu bạn gắn script này trực tiếp lên Xe Shipper, hàm này sẽ tự động chạy
+        // Nếu script này gắn trên Canvas UI, hàm này sẽ KHÔNG chạy (bạn cần script riêng trên xe gọi sang)
+
+        if (other.CompareTag("PickupPoint"))
+        {
+            ArrivedAtPickup();
+        }
+
+        if (other.CompareTag("DropoffPoint"))
+        {
+            ArrivedAtDropoff();
+        }
+    }
+    // -------------------------------------------------------------------
+
     void CompleteOrder()
     {
         // 1. Cộng tiền
@@ -247,8 +293,8 @@ public class ShipperAppController : MonoBehaviour
         if (messagePanel) messagePanel.SetActive(false);
 
         // 4. Reset nút bấm
-        actionButtonText.text = "Accept Orders";
-        actionButton.GetComponent<Image>().color = Color.green;
+        if (actionButtonText) actionButtonText.text = "Accept Orders";
+        if (actionButton) actionButton.GetComponent<Image>().color = Color.green;
 
         // 5. Đẩy đơn hàng tiếp theo lên (Queue Logic)
         NextOrder();
@@ -270,7 +316,7 @@ public class ShipperAppController : MonoBehaviour
     {
         isDayEnded = true;
         Debug.Log("Hết ngày làm việc! Tổng thu nhập được chuyển khoản: " + totalEarnings);
-        earningsText.text = "Đã chuyển khoản: " + totalEarnings.ToString("N0") + "đ";
+        if (earningsText) earningsText.text = "Đã chuyển khoản: " + totalEarnings.ToString("N0") + "đ";
         // Có thể hiện Popup tổng kết ngày tại đây
     }
 
@@ -281,18 +327,4 @@ public class ShipperAppController : MonoBehaviour
         if (isOrderActive) CompleteOrder();
     }
     #endregion
-}
-
-    void OnTriggerEnter(Collider other)
-{
-    if (other.CompareTag("PickupPoint"))
-    {
-        // Tìm script quản lý app và báo đã đến nơi
-        FindObjectOfType<ShipperAppController>().ArrivedAtPickup();
-    }
-    
-    if (other.CompareTag("DropoffPoint"))
-{
-    FindObjectOfType<ShipperAppController>().ArrivedAtDropoff();
-    }
 }
