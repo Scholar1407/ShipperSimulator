@@ -63,6 +63,9 @@ public class OrderManager : MonoBehaviour
         float finalRating = CalculateRating(timeSpent);
         float finalPayment = CalculatePayment(_currentActiveOrder.basePayment, timeSpent); // [Nhân logic giờ cao điểm] thêm sau
 
+        if (MoneyManager.Instance != null) 
+            MoneyManager.Instance.AddMoney(finalPayment);
+            
         EventManager.Instance.OrderCompleted(finalPayment, finalRating);
         _currentActiveOrder = null;
     }
@@ -92,12 +95,17 @@ public class OrderManager : MonoBehaviour
     {
         // Tạm thời Chỉ áp dụng hệ số đơn giản cho Giờ cao điểm (ví dụ: 17h-19h)
         float bonusMultiplier = 1.0f;
+        float currentTime = GameManager.Instance.timeOfDay;
+
         if (GameManager.Instance.timeOfDay >= 17f && GameManager.Instance.timeOfDay <= 19f) 
         {
-            bonusMultiplier = 1.2f;
+            bonusMultiplier = 1.25f;
         }
         
-        // Tiền giao hàng tùy vào khoảng cách và nhân hệ số nếu vào giờ cao điểm
+        if (CalculateRating(timeSpent) < 5f)
+        {
+            bonusMultiplier -= 0.1f;
+        }
         // [Logic khoảng cách] thêm sau vì đợi map 
         // return basePayment * distance * bonusMultiplier; // Sẽ dùng khi có distance
         
