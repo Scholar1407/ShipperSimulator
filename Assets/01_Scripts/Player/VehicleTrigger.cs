@@ -7,14 +7,18 @@ public class VehicleTrigger : MonoBehaviour
     public VehicleController vehicle;
 
     private bool playerIsNearby = false;
-    private PlayerController player;
+    private PlayerController playerRef;
 
 
     void Update()
     {
-        if (playerIsNearby && Input.GetKeyDown(KeyCode.E))
+        if (playerIsNearby && Input.GetKeyDown(KeyCode.E) && playerRef != null && !playerRef.isRidingVehicle)
         {
-            player.AttemptToggleVehicle(vehicle);
+            playerRef.AttemptToggleVehicle(vehicle);
+        }
+        else if (playerRef != null && playerRef.isRidingVehicle && Input.GetKeyDown(KeyCode.E))
+        {
+            playerRef.AttemptToggleVehicle(vehicle);
         }
     }
 
@@ -22,11 +26,11 @@ public class VehicleTrigger : MonoBehaviour
     {
         if (other.CompareTag("Player"))
         {
-            player = other.GetComponent<PlayerController>();
-            if (player != null)
+            playerRef = other.GetComponent<PlayerController>();
+            if (playerRef != null)
             {
-                playerIsNearby  = true;
-                Debug.Log("Nhấn E để lên/xuống xe.");
+                playerIsNearby = true;
+                Debug.Log("Gần xe: Nhấn E để lên xe.");
             }
         }
     }
@@ -35,8 +39,8 @@ public class VehicleTrigger : MonoBehaviour
     {
         if (Other.CompareTag("Player"))
         {
-            player = null;
             playerIsNearby = false;
+            playerRef = null;
         }
     }
 }

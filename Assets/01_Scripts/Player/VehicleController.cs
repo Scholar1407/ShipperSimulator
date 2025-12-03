@@ -11,7 +11,7 @@ public class VehicleController : MonoBehaviour
     // [Logic hỏng xe] thêm sau
 
     private Rigidbody2D rb;
-    private Vector2 inputVector; // Nhận từ PlayerController
+    private Vector2 inputVector;
 
     void Start()
     {
@@ -47,18 +47,14 @@ public class VehicleController : MonoBehaviour
         }
 
         // Di chuyển xe dựa trên input và tốc độ hiện tại
-        rb.MovePosition(rb.position + inputVector.normalized * currentSpeed * Time.fixedDeltaTime);
         Vector2 targetVelocity = inputVector.normalized * currentSpeed;
         rb.linearVelocity = targetVelocity;
 
-        // --- Kéo Player theo xe (Logic bổ sung) ---
-        // Tìm Player (cách tìm này không hiệu quả, nhưng tạm thời dùng để test)
+        // Kéo Player theo xe
         GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
         if (playerObj != null)
         {
             PlayerController pc = playerObj.GetComponent<PlayerController>();
-            
-            // Nếu Player đang lái xe (là Kinematic), kéo nó theo
             if (pc != null && pc.isRidingVehicle)
             {
                 playerObj.transform.position = transform.position;
