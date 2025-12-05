@@ -7,7 +7,8 @@ public class OrderManager : MonoBehaviour
     public static OrderManager Instance { get; private set; }
 
     [Header("Cấu hình")]
-    public float scanInterval = 5f; // Quét tìm đơn mỗi 5 giây
+    public float maxOrderDistance = 50f;
+    public float scanInterval = 15f; // Quét tìm đơn mỗi 5 giây
     public float playerRating = 5.0f;
     public List<OrderData> orderTemplates; // Các món ăn mẫu (Kéo vào từ Project)
 
@@ -17,6 +18,7 @@ public class OrderManager : MonoBehaviour
 
     [Header("Trạng thái")]
     public bool isOnline = true;
+    public bool isAccepted = false; 
     public OrderData currentActiveOrder; 
     private float _orderStartTime;
 
@@ -49,6 +51,8 @@ public class OrderManager : MonoBehaviour
 
     private void CreateOrder()
     {
+        isAccepted = false;
+
         if (orderTemplates.Count == 0 || pickupPoints.Count == 0 || deliveryPoints.Count == 0) return;
         
         // 1. Tạo bản sao đơn hàng
@@ -56,7 +60,21 @@ public class OrderManager : MonoBehaviour
         currentActiveOrder = Instantiate(template);
 
         // 2. Chọn địa điểm ngẫu nhiên
-        LocationPoint startPoint = pickupPoints[Random.Range(0, pickupPoints.Count)];
+        // Logic tìm điểm gần Player
+        Transform playerParams = GameObject.FindGameObjectWithTag("Player").transform;
+        
+        // Lọc ra các điểm Pickup gần Player
+        List<LocationPoint> validPickups = new List<LocationPoint>();
+        foreach(var p in pickupPoints)
+        {
+            if (Vector3.Distance(playerParams.position, p.transform.position) <= maxOrderDistance)
+                validPickups.Add(p);
+        }
+        
+        if (validPickups.Count == 0) return;
+
+        // Chọn điểm lấy từ danh sách hợp lệ
+        LocationPoint startPoint = validPickups[Random.Range(0, validPickups.Count)];
         LocationPoint endPoint = deliveryPoints[Random.Range(0, deliveryPoints.Count)];
     
         // (Tùy chọn) Logic tránh trùng: Nếu lấy và giao cùng 1 chỗ thì random lại điểm giao
@@ -67,25 +85,74 @@ public class OrderManager : MonoBehaviour
         currentActiveOrder.deliveryLocation = endPoint.transform;
         Debug.Log($"🔔 ĐƠN MỚI: {currentActiveOrder.itemDescription} | Lấy tại: {startPoint.locationName} -> Giao tới: {endPoint.locationName}");
 
-        AcceptOrder(); //test
+        if (DeliveryUIManager.Instance != null) DeliveryUIManager.Instance.ShowNewOrderPopup();
     }
 
     public void AcceptOrder()
     {
-        if (currentActiveOrder == null) return;
-        _orderStartTime = GameManager.Instance.timeOfDay;
-        Debug.Log("Đã nhận đơn! Bắt đầu tính giờ.");
+        if (currentActiveOrder == null)
+        {
+            Debug.LogError("Lỗi: Không có đơn hàng nào (currentActiveOrder is null)");
+            return;
+        }
 
-        // Gửi sự kiện cập nhật UI (Hy sẽ làm)
-        // EventManager.Instance.OrderAccepted(currentActiveOrder);
+        if (GameManager.Instance == null)
+        {
+             Debug.LogError("Lỗi: GameManager chưa được khởi tạo!");
+             return;
+        }
+
+        isAccepted = true;
+        _orderStartTime = GameManager.Instance.timeOfDay;
+        
+        // Kiểm tra Location
+        if (currentActiveOrder.pickupLocation != null)
+        {
+            LocationPoint pointScript = currentActiveOrder.pickupLocation.GetComponent<LocationPoint>();
+            
+            if (pointScript != null) pointScript.ShowVisual(true); 
+            else Debug.LogError("Lỗi: Điểm lấy hàng không có script LocationPoint!");
+        }
+        
+        // Hiện thông báo UI
+        if (DeliveryUIManager.Instance != null)
+            DeliveryUIManager.Instance.ShowNotification("Đã nhận đơn! Hãy đến điểm lấy hàng.");
+        
     }
 
-    // public void DeclineOrder()
-    // {
-    //     // [Logic giảm tỷ lệ nhận chuyến] thêm sau
-    //     _currentActiveOrder = null;
-    // }
+    public void DeclineOrder()
+    {
+        if (currentActiveOrder != null) Destroy(currentActiveOrder);
 
+        // [Logic giảm tỷ lệ nhận chuyến] thêm sau
+        currentActiveOrder = null;
+    }
+
+    public void checkLocationArrival(LocationPoint location)
+    {
+        if (currentActiveOrder == null || !isAccepted) return;
+        
+        // 1. Kiểm tra lấy hàg
+        if (location.transform == currentActiveOrder.pickupLocation)
+        {
+            location.HideVisual(); // Tắt vòng tròn vàng
+            currentActiveOrder.deliveryLocation.GetComponent<LocationPoint>().ShowVisual(false); // Hiện vòng tròn xanh ở điểm giao false = màu xanh
+            // Xóa tham chiếu pickup để không trigger lại (hoặc dùng biến bool hasPickedUp)
+            // Ở đây mình làm đơn giản là set null cái pickupLocation trong data tạm
+            currentActiveOrder.pickupLocation = null;
+
+            DeliveryUIManager.Instance.ShowNotification("Đã lấy hàng! Giao lẹ đi cu.");
+        }
+        // 2. Kiểm tra giao hàng
+        else if (location.transform == currentActiveOrder.deliveryLocation) {
+            if (currentActiveOrder.pickupLocation == null)
+            {
+                location.HideVisual();
+                CompleteOrder();
+                DeliveryUIManager.Instance.ShowNotification("Done");
+            }
+        }
+    }
     public void CompleteOrder()
     {
         if (currentActiveOrder == null) return;

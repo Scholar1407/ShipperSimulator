@@ -1,6 +1,5 @@
 using UnityEngine;
 using System;
-using Unity.Mathematics;
 
 public class PlayerController : MonoBehaviour
 {
@@ -25,7 +24,9 @@ public class PlayerController : MonoBehaviour
     }
 
     void Update()
-    {
+    {   
+        if (checkInputLock()) return;
+
         // 1. Lấy Input
         HandleInput();
 
@@ -173,5 +174,16 @@ public class PlayerController : MonoBehaviour
             
             Debug.Log("Bấm E để lên xe");
         }
+    }
+
+    private bool checkInputLock()
+    {
+        if (DeliveryUIManager.Instance != null && DeliveryUIManager.Instance.isUIOpen)
+        {
+            movementInput = Vector2.zero;
+            return true;
+        }
+
+        return false;
     }
 }
