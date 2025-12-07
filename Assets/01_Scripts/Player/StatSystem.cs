@@ -1,9 +1,15 @@
 using UnityEngine;
+using UnityEngine.UI;
+using System.Collections;
+using System.Collections.Generic;
+using System;
 
 public class StatSystem : MonoBehaviour
 {
     // Thao tác với chỉ số nên đuợc thực hiện thông qua StatSystem
     public static StatSystem Instance;
+    public GameObject hungerslide;
+    public GameObject healthslide;
 
     // Chỉ số cơ bản
     public float maxHP = 100f;
@@ -29,6 +35,9 @@ public class StatSystem : MonoBehaviour
 
     public void Awake()
     {
+        hungerslide.SetActive(true);
+        healthslide.SetActive(true);
+
         // Singleton đơn giản cho StatSystem
         if (Instance == null) Instance = this;
         else Destroy(gameObject);

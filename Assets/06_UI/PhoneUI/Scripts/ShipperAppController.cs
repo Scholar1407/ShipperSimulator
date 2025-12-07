@@ -1,5 +1,6 @@
 ﻿using UnityEngine;
 using UnityEngine.UI;
+using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 
@@ -12,134 +13,241 @@ public class OrderInfo
     public float distanceKm;
     public float price;
     public string messageContent;
+    public string foodName;
 }
 
 public class ShipperAppController : MonoBehaviour
 {
+    [Header("--- HỆ THỐNG CHỈ ĐƯỜNG (MỚI) ---")]
+    public MinimapNavigation navigationSystem;
+
+    [Header("--- QUẢN LÝ VỊ TRÍ ---")]
+    public List<Transform> deliveryZones;
+
     [Header("--- DATA CONFIG ---")]
     public List<string> availableNames;
-    public List<string> availableLocations;
     public List<string> availableMessages;
+    public List<string> availableFoods;
 
     [Header("--- SETTINGS ---")]
-    public Vector2 priceRange = new Vector2(15000, 60000);
-    public Vector2 distanceRange = new Vector2(1.0f, 15.0f);
-    public float gameDayDurationMinutes = 20f;
+    public Vector2 priceRange = new Vector2(15000, 100000);
+    public Vector2 distanceRange = new Vector2(5.0f, 50.0f);
 
-    [Header("--- UI REFERENCES ---")]
+    [Header("--- UI CHÍNH ---")]
     public TMP_Text currentOrderInfoText;
     public TMP_Text currentPickupText;
     public TMP_Text currentDropoffText;
 
+    public Button actionButton;
+    public TMP_Text actionButtonText;
+    public GameObject minimapPanel;
+    public TMP_Text upcoming1Info;
+    public TMP_Text upcoming2Info;
+
+    [Header("--- UI MESSAGE ---")]
     public Button messageButton;
     public GameObject messagePanel;
     public TMP_Text messageContentText;
 
-    public Button actionButton;
-    public TMP_Text actionButtonText;
+    [Header("--- UI THỐNG KÊ ---")]
+    public TMP_Text statsText;
 
-    public GameObject minimapPanel;
-
-    public TMP_Text upcoming1Info;
-    public TMP_Text upcoming2Info;
-
-    public TMP_Text earningsText;
+    [Header("--- UI THÔNG BÁO ---")]
+    public GameObject notificationPanel;
+    public TMP_Text notificationText;
 
     // --- PRIVATE VARIABLES ---
+    private List<string> availableLocations = new List<string>();
     private OrderInfo currentOrder;
     private List<OrderInfo> upcomingOrders = new List<OrderInfo>();
 
-    // TRẠNG THÁI APP
     public bool isAppOnline = false;
     private bool isOrderActive = false;
-    private float totalEarnings = 0f;
-    private float dayTimer = 0f;
+    private int completedOrdersCount = 0;
     private int deliveryStep = 0;
 
     void Start()
     {
+        UpdateLocationData();
         LoadHardcodedData();
 
-        // Đảm bảo nút bấm sạch sẽ sự kiện cũ trước khi thêm mới
         if (actionButton != null)
         {
             actionButton.onClick.RemoveAllListeners();
             actionButton.onClick.AddListener(OnActionButtonClick);
         }
-
         if (messageButton != null)
         {
             messageButton.onClick.RemoveAllListeners();
             messageButton.onClick.AddListener(OnMessageButtonClick);
         }
 
-        // Tắt App lúc đầu
+        if (notificationPanel) notificationPanel.SetActive(false);
+
+        // Tắt chỉ đường lúc đầu
+        if (navigationSystem) navigationSystem.StopNavigation();
+   
         SetAppStatus(false);
     }
 
-    void Update()
+    void UpdateLocationData()
     {
-        if (isAppOnline)
+        if (deliveryZones == null) deliveryZones = new List<Transform>();
+        if (availableLocations == null) availableLocations = new List<string>();
+        availableLocations.Clear();
+
+        foreach (Transform zone in deliveryZones)
         {
-            dayTimer += Time.deltaTime;
+            if (zone != null)
+            {
+                if (zone.GetComponent<LocationTrigger>() == null) zone.gameObject.AddComponent<LocationTrigger>();
+                if (zone.GetComponent<Collider2D>() == null)
+                {
+                    BoxCollider2D box = zone.gameObject.AddComponent<BoxCollider2D>();
+                    box.isTrigger = true;
+                    box.size = new Vector2(5, 5);
+                }
+                availableLocations.Add(zone.name);
+            }
         }
     }
 
     void LoadHardcodedData()
     {
-        // ... (Giữ nguyên dữ liệu cũ của bạn hoặc dùng mẫu dưới đây)
         if (availableNames == null || availableNames.Count == 0)
-            availableNames = new List<string> { 
-                "Nguyễn Văn A", "Trần Thị B", "Lê Văn C" 
-            };
-
-        if (availableLocations == null || availableLocations.Count == 0)
-            availableLocations = new List<string> { 
-                "Cơm Tấm", "Trà Sữa", "Phở Bò" 
-            };
+            availableNames = new List<string> { "Nguyễn Văn A", "Trần Thị B", "Lê Văn C" };
         if (availableMessages == null || availableMessages.Count == 0)
-            availableMessages = new List<string> { 
-                "Giao nhanh nhé!", "Gọi khi đến nơi.", "Cam ơn!", "Để đồ ăn nóng nhé!"      
-            };
+            availableMessages = new List<string> { "Giao nhanh nhé!", "Gọi khi đến nơi." };
+        if (availableFoods == null || availableFoods.Count == 0)
+            availableFoods = new List<string> { "Bánh Mì", "Phở Bò", "Cơm Tấm", "Trà Sữa", "Pizza" };
     }
 
-    // --- LOGIC ON/OFF ---
-    public void TogglePower()
+    public void CheckLocationTrigger(string zoneName)
     {
-        // Đảo ngược trạng thái hiện tại
-        SetAppStatus(!isAppOnline);
+        if (!isAppOnline || !isOrderActive) return;
+        if (deliveryStep == 1 && zoneName == currentOrder.pickupLocation) ArrivedAtPickup();
+        else if (deliveryStep == 2 && zoneName == currentOrder.dropoffLocation) ArrivedAtDropoff();
     }
+
+    // --- HÀM TÌM VỊ TRÍ ĐỂ CHỈ ĐƯỜNG ---
+    Transform FindLocationTransform(string name)
+    {
+        foreach (Transform t in deliveryZones)
+        {
+            if (t.name == name) return t;
+        }
+        return null;
+    }
+
+    public void ArrivedAtPickup()
+    {
+        deliveryStep = 2;
+        ShowNotification($"Đã lấy món: {currentOrder.foodName}\nHãy đi giao ngay!");
+
+        // CẬP NHẬT CHỈ ĐƯỜNG: Trỏ đến điểm Giao
+        if (navigationSystem) navigationSystem.SetDestination(FindLocationTransform(currentOrder.dropoffLocation));
+
+        UpdateUI();
+    }
+
+    public void ArrivedAtDropoff()
+    {
+        CompleteOrder();
+    }
+
+    // --- HÀM XỬ LÝ CHUYỂN ĐỔI ĐƠN HÀNG (QUAN TRỌNG) ---
+    // Hàm này đảm bảo lấy đơn từ Upcoming lên Current, giữ đúng quy trình
+    void NextOrder()
+    {
+        if (upcomingOrders.Count > 0)
+        {
+            // 1. Lấy đơn đầu tiên trong hàng đợi đưa lên làm Current
+            currentOrder = upcomingOrders[0];
+
+            // 2. Xóa đơn vừa lấy ra khỏi danh sách chờ
+            upcomingOrders.RemoveAt(0);
+
+            // 3. Tạo một đơn random mới bù vào cuối danh sách chờ
+            upcomingOrders.Add(CreateRandomOrder());
+        }
+        else
+        {
+            // Fallback nếu list rỗng (hiếm khi xảy ra)
+            currentOrder = CreateRandomOrder();
+            upcomingOrders.Add(CreateRandomOrder());
+            upcomingOrders.Add(CreateRandomOrder());
+        }
+    }
+
+    void CompleteOrder()
+    {
+        if (MoneyManager.Instance != null)
+        {
+            MoneyManager.Instance.AddMoney(currentOrder.price);
+        }
+
+        completedOrdersCount++;
+        ShowNotification($"Đơn hàng hoàn tất!");
+
+        isOrderActive = false;
+        deliveryStep = 0;
+
+        ResetActionButton();
+        if (minimapPanel) minimapPanel.SetActive(false);
+        if (messagePanel) messagePanel.SetActive(false);
+
+        // TẮT CHỈ ĐƯỜNG
+        if (navigationSystem) navigationSystem.StopNavigation();
+
+        // Gọi hàm NextOrder để đẩy đơn chờ lên
+        NextOrder();
+
+        UpdateUI();
+    }
+
+    void ShowNotification(string content)
+    {
+        StartCoroutine(NotificationRoutine(content));
+    }
+
+    IEnumerator NotificationRoutine(string content)
+    {
+        if (notificationPanel && notificationText)
+        {
+            notificationText.text = content;
+            notificationPanel.SetActive(true);
+            yield return new WaitForSeconds(3.0f);
+            notificationPanel.SetActive(false);
+        }
+    }
+
+    public void TogglePower() { SetAppStatus(!isAppOnline); }
 
     public void SetAppStatus(bool status)
     {
         isAppOnline = status;
-        Debug.Log("App Status: " + (isAppOnline ? "ONLINE" : "OFFLINE"));
-
         if (isAppOnline)
         {
-            // BẬT:
-            ResetActionButton(); // Đặt lại nút về màu Xanh
+            ResetActionButton();
             GenerateInitialOrders();
             UpdateUI();
         }
         else
         {
-            // TẮT:
-            ResetActionButton(); // Vẫn đặt lại nút về màu Xanh (để lần sau bật lên nó đẹp)
-
+            ResetActionButton();
             isOrderActive = false;
             deliveryStep = 0;
             upcomingOrders.Clear();
             currentOrder = null;
-
             ClearUI();
-
             if (messagePanel) messagePanel.SetActive(false);
             if (minimapPanel) minimapPanel.SetActive(false);
+
+            // TẮT CHỈ ĐƯỜNG
+            if (navigationSystem) navigationSystem.StopNavigation();
         }
     }
 
-    // Hàm riêng để Reset nút Accept (Sửa lỗi nút không đổi màu)
     void ResetActionButton()
     {
         if (actionButtonText) actionButtonText.text = "Accept Orders";
@@ -153,11 +261,13 @@ public class ShipperAppController : MonoBehaviour
         if (currentDropoffText) currentDropoffText.text = "";
         if (upcoming1Info) upcoming1Info.text = "";
         if (upcoming2Info) upcoming2Info.text = "";
+        if (statsText) statsText.text = "0";
     }
 
     void GenerateInitialOrders()
     {
         currentOrder = CreateRandomOrder();
+        upcomingOrders.Clear();
         upcomingOrders.Add(CreateRandomOrder());
         upcomingOrders.Add(CreateRandomOrder());
     }
@@ -165,77 +275,75 @@ public class ShipperAppController : MonoBehaviour
     OrderInfo CreateRandomOrder()
     {
         OrderInfo newOrder = new OrderInfo();
-        // Kiểm tra an toàn để tránh lỗi nếu list rỗng
         if (availableNames.Count > 0) newOrder.customerName = availableNames[Random.Range(0, availableNames.Count)];
+
+        if (availableFoods.Count > 0)
+            newOrder.foodName = availableFoods[Random.Range(0, availableFoods.Count)];
+        else
+            newOrder.foodName = "Đồ ăn nhanh";
+
         if (availableLocations.Count > 0)
         {
             newOrder.pickupLocation = availableLocations[Random.Range(0, availableLocations.Count)];
             string dropLoc = availableLocations[Random.Range(0, availableLocations.Count)];
             int safety = 0;
-            while (dropLoc == newOrder.pickupLocation && safety < 10)
+            while (dropLoc == newOrder.pickupLocation && availableLocations.Count > 1 && safety < 50)
             {
                 dropLoc = availableLocations[Random.Range(0, availableLocations.Count)];
                 safety++;
             }
             newOrder.dropoffLocation = dropLoc;
         }
-        if (availableMessages.Count > 0) newOrder.messageContent = availableMessages[Random.Range(0, availableMessages.Count)];
 
+        if (availableMessages.Count > 0) newOrder.messageContent = availableMessages[Random.Range(0, availableMessages.Count)];
         newOrder.distanceKm = Mathf.Round(Random.Range(distanceRange.x, distanceRange.y) * 10f) / 10f;
         newOrder.price = Mathf.Round(Random.Range(priceRange.x, priceRange.y) / 1000f) * 1000f;
-
         return newOrder;
     }
 
-    // --- BUTTON ACTIONS ---
     void OnActionButtonClick()
     {
-        Debug.Log("Action Button Clicked! AppOnline: " + isAppOnline);
-
         if (!isAppOnline) return;
-
         if (!isOrderActive)
         {
-            // ACCEPT
             isOrderActive = true;
             deliveryStep = 1;
             if (actionButtonText) actionButtonText.text = "Cancel Order";
             if (actionButton) actionButton.GetComponent<Image>().color = Color.red;
             if (minimapPanel) minimapPanel.SetActive(true);
-            Debug.Log("Order Accepted");
+            ShowNotification("Đã nhận đơn!\nHãy đến điểm lấy hàng.");
+
+            // CẬP NHẬT CHỈ ĐƯỜNG: Trỏ đến điểm Lấy
+            if (navigationSystem) navigationSystem.SetDestination(FindLocationTransform(currentOrder.pickupLocation));
+
+            UpdateUI();
         }
         else
         {
-            // CANCEL
+            // HỦY ĐƠN HÀNG
             isOrderActive = false;
             deliveryStep = 0;
-
-            // Reset lại đơn hàng mới
             ResetActionButton();
             if (minimapPanel) minimapPanel.SetActive(false);
             if (messagePanel) messagePanel.SetActive(false);
 
-            currentOrder = CreateRandomOrder();
+            if (navigationSystem) navigationSystem.StopNavigation();
+
+            NextOrder();
             UpdateUI();
-            Debug.Log("Order Cancelled");
+            ShowNotification("Đã hủy đơn hàng!");
         }
     }
 
     void OnMessageButtonClick()
     {
-        if (!isAppOnline) return;
-
+        if (!isAppOnline || currentOrder == null) return;
         if (messagePanel)
         {
             bool newState = !messagePanel.activeSelf;
             messagePanel.SetActive(newState);
-
-            // Chỉ cập nhật text khi bật lên
-            if (newState && currentOrder != null)
-            {
-                if (messageContentText)
-                    messageContentText.text = $"<color=yellow>{currentOrder.customerName}:</color>\n{currentOrder.messageContent}";
-            }
+            if (newState && messageContentText)
+                messageContentText.text = $"<color=yellow>{currentOrder.customerName}:</color>\n{currentOrder.messageContent}";
         }
     }
 
@@ -243,63 +351,35 @@ public class ShipperAppController : MonoBehaviour
     {
         if (!isAppOnline || currentOrder == null) return;
 
-        if (currentOrderInfoText) currentOrderInfoText.text = "Name: " + currentOrder.customerName;
-        if (currentPickupText) currentPickupText.text = $"{currentOrder.pickupLocation} - {currentOrder.dropoffLocation}";
-        if (currentDropoffText) currentDropoffText.text = $"{currentOrder.distanceKm}km - {currentOrder.price:N0}đ";
+        if (currentOrderInfoText)
+        {
+            string statusLine = "";
+            if (isOrderActive)
+            {
+                if (deliveryStep == 1) statusLine = $"<color=yellow>Đang đi lấy: {currentOrder.pickupLocation}</color>";
+                else if (deliveryStep == 2) statusLine = $"<color=green>Đang đi giao: {currentOrder.dropoffLocation}</color>";
+            }
+
+            currentOrderInfoText.text =
+                $"<b>{currentOrder.customerName}</b>\n" +
+                $"Món: {currentOrder.foodName}\n" +
+                $"P: {currentOrder.pickupLocation}\n" +
+                $"D: {currentOrder.dropoffLocation}\n" +
+                $"{currentOrder.distanceKm}km - <color=#FF0000>{currentOrder.price:N0}đ</color>";
+        }
+
+        if (currentPickupText) currentPickupText.text = "";
+        if (currentDropoffText) currentDropoffText.text = "";
 
         if (upcomingOrders.Count >= 2)
         {
-            if (upcoming1Info)
-                upcoming1Info.text = $"{upcomingOrders[0].price:N0}đ - {upcomingOrders[0].distanceKm}km";
-
-            if (upcoming2Info)
-                upcoming2Info.text = $"{upcomingOrders[1].price:N0}đ - {upcomingOrders[1].distanceKm}km";
+            if (upcoming1Info) upcoming1Info.text = $"{upcomingOrders[0].distanceKm}km - {upcomingOrders[0].price:N0}đ";
+            if (upcoming2Info) upcoming2Info.text = $"{upcomingOrders[1].distanceKm}km - {upcomingOrders[1].price:N0}đ";
         }
 
-        if (earningsText) earningsText.text = $"{totalEarnings:N0} đ";
-    }
-
-    // --- TRIGGERS ---
-    public void ArrivedAtPickup() { if (isAppOnline && isOrderActive && deliveryStep == 1) deliveryStep = 2; }
-    public void ArrivedAtDropoff() { if (isAppOnline && isOrderActive && deliveryStep == 2) CompleteOrder(); }
-
-    void CompleteOrder()
-    {
-        totalEarnings += currentOrder.price;
-        isOrderActive = false;
-        deliveryStep = 0;
-
-        if (minimapPanel) minimapPanel.SetActive(false);
-        if (messagePanel) messagePanel.SetActive(false);
-        ResetActionButton();
-
-        currentOrder = upcomingOrders[0];
-        upcomingOrders[0] = upcomingOrders[1];
-        upcomingOrders[1] = CreateRandomOrder();
-        UpdateUI();
-    }
-
-    // --- CHEAT CODE (Dùng để test nhanh) ---
-    [ContextMenu("Cheat: Đến Điểm Lấy Hàng")]
-    public void CheatPickup()
-    {
-        if (isAppOnline && isOrderActive)
-        {
-            deliveryStep = 1; // Set trạng thái đang đi lấy
-            ArrivedAtPickup();
-            Debug.Log("Đã hack: Đến điểm lấy hàng!");
-            UpdateUI(); // Cập nhật lại giao diện (để xem nó có đổi trạng thái ko)
-        }
+        if (statsText) statsText.text = $"{completedOrdersCount}";
     }
 
     [ContextMenu("Cheat: Hoàn Thành Đơn")]
-    public void CheatComplete()
-    {
-        if (isAppOnline && isOrderActive)
-        {
-            deliveryStep = 2; // Giả bộ là đã lấy hàng rồi
-            ArrivedAtDropoff(); // Gọi hàm giao hàng
-            Debug.Log("Đã hack: Hoàn thành đơn!");
-        }
-    }
+    public void TestComplete() { if (isAppOnline && isOrderActive) CompleteOrder(); }
 }

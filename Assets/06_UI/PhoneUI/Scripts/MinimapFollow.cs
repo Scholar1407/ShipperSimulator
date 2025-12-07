@@ -2,27 +2,21 @@
 
 public class MinimapFollow : MonoBehaviour
 {
-    public Transform playerTarget; // Kéo chiếc xe (Player) vào đây
+    public Transform playerTarget; // Kéo Player vào đây
+    public float cameraZ = -12f;   // Độ sâu của Camera (giữ cố định)
 
     void LateUpdate()
     {
         if (playerTarget != null)
         {
-            // 1. Lấy vị trí hiện tại của Camera
-            Vector3 newPosition = transform.position;
+            // Lấy vị trí hiện tại của xe/người chơi
+            Vector3 targetPos = playerTarget.position;
 
-            // 2. Cập nhật X và Z theo người chơi (Xe đi đâu cam đi đó)
-            newPosition.x = playerTarget.position.x;
-            newPosition.z = playerTarget.position.z;
-
-            // 3. Giữ nguyên độ cao Y (Không thay đổi độ cao)
-            // (Nếu bạn muốn chỉnh độ cao, hãy chỉnh trực tiếp trong Scene rồi script sẽ giữ nguyên nó)
-
-            // 4. Gán vị trí mới cho Camera
-            transform.position = newPosition;
-
-            // 5. (Tùy chọn) Nếu bạn muốn map xoay theo hướng xe quay đầu:
-            // transform.rotation = Quaternion.Euler(90f, playerTarget.eulerAngles.y, 0f);
+            // Cập nhật vị trí Camera:
+            // X = X của Player
+            // Y = Y của Player (Thay đổi quan trọng cho game 2D)
+            // Z = Giá trị cố định (để Camera luôn lùi về sau nhìn thấy Player)
+            transform.position = new Vector3(targetPos.x, targetPos.y, cameraZ);
         }
     }
 }
