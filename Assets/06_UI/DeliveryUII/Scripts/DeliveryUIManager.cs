@@ -13,13 +13,13 @@ public class DeliveryUIManager : MonoBehaviour
     [Header("Bảng Chi tiết Đơn hàng")]
     public GameObject panelOrderDetail;
     // SỬA: Đổi từ Text sang TextMeshProUGUI
-    public TextMeshProUGUI txtPickupLocation; 
-    public TextMeshProUGUI txtDropoffLocation; 
+    public Text txtPickupLocation;   
+    public Text txtDropoffLocation; 
     // Các cái khác (Icon, Giá tiền...) tạm bỏ qua
 
     [Header("Thông báo (Toast)")]
     public GameObject panelNotification;
-    public TextMeshProUGUI txtNotification;
+    public Text txtNotification;
     public bool isUIOpen = false;
 
     private void Awake()
