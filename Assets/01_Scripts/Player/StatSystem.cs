@@ -1,4 +1,8 @@
 using UnityEngine;
+using UnityEngine.UI;
+using System.Collections;
+using System.Collections.Generic;
+using System;
 
 public class StatSystem : MonoBehaviour
 {
@@ -29,6 +33,7 @@ public class StatSystem : MonoBehaviour
 
     public void Awake()
     {
+
         // Singleton đơn giản cho StatSystem
         if (Instance == null) Instance = this;
         else Destroy(gameObject);

@@ -3,8 +3,9 @@ using UnityEngine;
 public class MoneyManager : MonoBehaviour
 {
     public static MoneyManager Instance { get; private set; }
+
     [Header("Current Balance")]
-    [SerializeField] private float currentMoney = 36000f;
+    [SerializeField] private float currentMoney = 36000f; // Số dư khởi điểm
 
     private void Awake()
     {
@@ -17,14 +18,19 @@ public class MoneyManager : MonoBehaviour
         return currentMoney;
     }
 
-    // Phương thức thêm tiền (Thu nhập từ giao hàng)
     public void AddMoney(float amount)
     {
         currentMoney += amount;
         Debug.Log($"Nhận tiền: +{amount}. Số dư mới: {currentMoney}");
+
+        // --- FIX: GỌI EVENT MANAGER ĐỂ UI BIẾT MÀ CẬP NHẬT ---
+        if (EventManager.Instance != null)
+        {
+            // Gửi tổng số tiền mới nhất đi
+            EventManager.Instance.MoneyChanged(currentMoney, amount);
+        }
     }
-    
-    // Phương thức trừ tiền (Chi tiêu, Phạt, Sửa xe)
+
     public bool SpendMoney(float amount)
     {
         if (amount > currentMoney)
@@ -34,8 +40,13 @@ public class MoneyManager : MonoBehaviour
         }
 
         currentMoney -= amount;
-        // Gọi sự kiện để UI của Hy cập nhật
         Debug.Log($"Chi tiêu: -{amount}. Số dư mới: {currentMoney}");
+
+        // --- FIX: GỌI EVENT MANAGER ---
+        if (EventManager.Instance != null)
+        {
+            EventManager.Instance.MoneyChanged(currentMoney, -amount);
+        }
         return true;
     }
 }

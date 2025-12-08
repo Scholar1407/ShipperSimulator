@@ -1,107 +1,199 @@
 using UnityEngine;
+using System.Collections;
 using System.Collections.Generic;
+using UnityEngine.UI;
 
 public class OrderManager : MonoBehaviour
 {
-    public static OrderManager Instance;
+    public static OrderManager Instance { get; private set; }
 
-    [Header("Order Generation")]
-    public List<OrderData> availableOrders; // Danh sách đơn hàng mẫu (Hy tạo)
-    public float orderFrequency = 120f; // Tần suất tạo đơn hàng mới (giây game)
-    private float _nextOrderTime;
+    [Header("Cấu hình")]
+    public float maxOrderDistance = 50f;
+    public float scanInterval = 15f;
+    public float playerRating = 5.0f;
+    public List<OrderData> orderTemplates; // Các món ăn mẫu (Kéo vào từ Project)
 
-
-    [Header("Order Data")]
-    private OrderData _currentActiveOrder;
+    [Header("Dữ liệu Map (Kéo các điểm vào đây)")]
+    public List<LocationPoint> pickupPoints; 
+    public List<LocationPoint> deliveryPoints;
+    
+    [Header("Trạng thái")]
+    public bool isOnline = false;
+    public bool isAccepted = false; 
+    public OrderData currentActiveOrder; 
     private float _orderStartTime;
+
+    private void Awake()
+    {
+        if (Instance == null) Instance = this;
+        else Destroy(gameObject);
+    }
 
     void Start()
     {
-        _nextOrderTime = Time.time + orderFrequency;
+        StartCoroutine(OrderGenerationLoop());
     } 
 
-
-    void Update()
+    IEnumerator OrderGenerationLoop()
     {
-        // Tự động tạo đơn hàng ngẫu nhiên (nếu không có đơn hàng hiện tại)
-        if (_currentActiveOrder == null && Time.time >= _nextOrderTime)
+        while (true)
         {
-            GenerateRandomOrder();
-            _nextOrderTime = Time.time + orderFrequency;
+            yield return new WaitForSeconds(scanInterval);
+            if (isOnline && currentActiveOrder == null)
+                TryGenerateOrder();
         }
     }
 
-    public void GenerateRandomOrder()
+    private void TryGenerateOrder()
     {
-        if (availableOrders == null || availableOrders.Count == 0) return;
-        
-        // Chọn ngẫu nhiên đơn hàng từ danh sách mẫu
-        OrderData randomOrder = availableOrders[Random.Range(0, availableOrders.Count)];
-        _currentActiveOrder = randomOrder;
+        if (Random.value > (playerRating / 5.0f)) return;
+        CreateOrder();
+    }
 
-        // Thông báo cho người chơi
-        EventManager.Instance.OrderReceived(_currentActiveOrder.itemDescription);
+    private void CreateOrder()
+    {
+        isAccepted = false;
+
+        if (orderTemplates.Count == 0 || pickupPoints.Count == 0 || deliveryPoints.Count == 0) return;
+        
+        // 1. Tạo bản sao đơn hàng
+        OrderData template = orderTemplates[Random.Range(0, orderTemplates.Count)];
+        currentActiveOrder = Instantiate(template);
+
+        // 2. Chọn địa điểm ngẫu nhiên
+        // Logic tìm điểm gần Player
+        Transform playerParams = GameObject.FindGameObjectWithTag("Player").transform;
+        
+        // Lọc ra các điểm Pickup gần Player
+        List<LocationPoint> validPickups = new List<LocationPoint>();
+        foreach(var p in pickupPoints)
+        {
+            if (Vector3.Distance(playerParams.position, p.transform.position) <= maxOrderDistance)
+                validPickups.Add(p);
+        }
+        
+        if (validPickups.Count == 0) return;
+
+        // Chọn điểm lấy từ danh sách hợp lệ
+        LocationPoint startPoint = validPickups[Random.Range(0, validPickups.Count)];
+        LocationPoint endPoint = deliveryPoints[Random.Range(0, deliveryPoints.Count)];
+    
+        // (Tùy chọn) Logic tránh trùng: Nếu lấy và giao cùng 1 chỗ thì random lại điểm giao
+        while ( deliveryPoints.Count > 1 && startPoint == endPoint) 
+            endPoint = deliveryPoints[Random.Range(0, deliveryPoints.Count)];
+
+        currentActiveOrder.pickupLocation = startPoint.transform;
+        currentActiveOrder.deliveryLocation = endPoint.transform;
+        Debug.Log($"🔔 ĐƠN MỚI: {currentActiveOrder.itemDescription} | Lấy tại: {startPoint.locationName} -> Giao tới: {endPoint.locationName}");
+
+        if (DeliveryUIManager.Instance != null) DeliveryUIManager.Instance.ShowNewOrderPopup();
     }
 
     public void AcceptOrder()
     {
-        if (_currentActiveOrder == null) return;
+        if (currentActiveOrder == null)
+        {
+            Debug.LogError("Lỗi: Không có đơn hàng nào (currentActiveOrder is null)");
+            return;
+        }
+
+        if (GameManager.Instance == null)
+        {
+             Debug.LogError("Lỗi: GameManager chưa được khởi tạo!");
+             return;
+        }
+
+        isAccepted = true;
         _orderStartTime = GameManager.Instance.timeOfDay;
+        
+        // Kiểm tra Location
+        if (currentActiveOrder.pickupLocation != null)
+        {
+            LocationPoint pointScript = currentActiveOrder.pickupLocation.GetComponent<LocationPoint>();
+            
+            if (pointScript != null) pointScript.ShowVisual(true); 
+            else Debug.LogError("Lỗi: Điểm lấy hàng không có script LocationPoint!");
+        }
+        
+        // Hiện thông báo UI
+        if (DeliveryUIManager.Instance != null)
+            DeliveryUIManager.Instance.ShowNotification("Đã nhận đơn! Hãy đến điểm lấy hàng.");
+        
     }
 
     public void DeclineOrder()
     {
+        if (currentActiveOrder != null) Destroy(currentActiveOrder);
+
         // [Logic giảm tỷ lệ nhận chuyến] thêm sau
-        _currentActiveOrder = null;
+        currentActiveOrder = null;
     }
 
+    public void checkLocationArrival(LocationPoint location)
+    {
+        if (currentActiveOrder == null || !isAccepted) return;
+        
+        // 1. Kiểm tra lấy hàg
+        if (location.transform == currentActiveOrder.pickupLocation)
+        {
+            location.HideVisual(); // Tắt vòng tròn vàng
+            currentActiveOrder.deliveryLocation.GetComponent<LocationPoint>().ShowVisual(false); // Hiện vòng tròn xanh ở điểm giao false = màu xanh
+            // Xóa tham chiếu pickup để không trigger lại (hoặc dùng biến bool hasPickedUp)
+            currentActiveOrder.pickupLocation = null;
+
+            DeliveryUIManager.Instance.ShowNotification("Đã lấy hàng! Giao lẹ đi cu.");
+        }
+        // 2. Kiểm tra giao hàng
+        else if (location.transform == currentActiveOrder.deliveryLocation) {
+            if (currentActiveOrder.pickupLocation == null)
+            {
+                location.HideVisual();
+                CompleteOrder();
+                DeliveryUIManager.Instance.ShowNotification("Done");
+            }
+        }
+    }
     public void CompleteOrder()
     {
-        if (_currentActiveOrder == null) return;
+        if (currentActiveOrder == null) return;
 
         float timeSpent = GameManager.Instance.timeOfDay - _orderStartTime;
-        float finalRating = CalculateRating(timeSpent);
-        float finalPayment = CalculatePayment(_currentActiveOrder.basePayment, timeSpent); // [Nhân logic giờ cao điểm] thêm sau
+        float finalPayment = CalculatePayment(currentActiveOrder.basePayment, timeSpent); 
 
-        EventManager.Instance.OrderCompleted(finalPayment, finalRating);
-        _currentActiveOrder = null;
+        if (MoneyManager.Instance != null) 
+            MoneyManager.Instance.AddMoney(finalPayment);
+        
+        Debug.Log($"✅ Giao thành công kiện hàng: {currentActiveOrder.itemDescription}. Nhận {finalPayment}đ");
+        
+        // Hủy đơn hàng hiện tại
+        Destroy(currentActiveOrder); 
+        currentActiveOrder = null;
     }
 
     private float CalculateRating(float timeSpent)
     {
-        if (_currentActiveOrder == null) return 0f;
+        if (currentActiveOrder == null) return 0f;
 
-        float timeLimit = _currentActiveOrder.baseTimeLimit * (GameManager.Instance.gameSpeed / 3600f); // Quy đổi thời gian giới hạn sang giờ game
-        if (timeSpent <= timeLimit)
-        {
-            return 5f; // Hoàn thành đúng hạn
-        }
-        else if (timeSpent <= timeLimit * 1.5f)
-        {
-            return 3f; // Trễ nhẹ
-        }
-        else
-        {
-            return 1f; // Trễ nặng
-        }
+        float timeLimit = currentActiveOrder.baseTimeLimit * (GameManager.Instance.gameSpeed / 3600f); // Quy đổi thời gian giới hạn sang giờ game
+        if (timeSpent <= timeLimit) return 5f;
+        else if (timeSpent <= timeLimit * 1.5f) return 3f;
+        else return 1f;
 
         // [Logic quá thời gian giảm sao] thêm sau
     }
 
     private float CalculatePayment(float basePayment, float timeSpent)
     {
-        // Tạm thời Chỉ áp dụng hệ số đơn giản cho Giờ cao điểm (ví dụ: 17h-19h)
         float bonusMultiplier = 1.0f;
-        if (GameManager.Instance.timeOfDay >= 17f && GameManager.Instance.timeOfDay <= 19f) 
-        {
-            bonusMultiplier = 1.2f;
-        }
-        
-        // Tiền giao hàng tùy vào khoảng cách và nhân hệ số nếu vào giờ cao điểm
+        float currentTime = GameManager.Instance.timeOfDay;
+
+        if (currentTime >= 17f && currentTime <= 19f) bonusMultiplier = 1.25f;
+        if (CalculateRating(timeSpent) < 5f) bonusMultiplier -= 0.1f;
+
         // [Logic khoảng cách] thêm sau vì đợi map 
         // return basePayment * distance * bonusMultiplier; // Sẽ dùng khi có distance
         
-        return basePayment * bonusMultiplier; // Tạm thời chỉ nhân hệ số giờ cao điểm
+        return basePayment * bonusMultiplier;
     }
 }
 
