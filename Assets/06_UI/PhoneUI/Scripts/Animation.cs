@@ -6,7 +6,6 @@ public class PanelToggler : MonoBehaviour
     // Kéo và thả Panel UI vào đây.
     public GameObject targetPanel;
     public GameObject PhoneUI;
-    public GameObject MessagePanel;
 
     // Biến lưu trữ component Animator trên Panel
     private Animator panelAnimator;
@@ -54,7 +53,7 @@ public class PanelToggler : MonoBehaviour
         }
 
         PhoneUI.SetActive(true);
-        MessagePanel.SetActive(false);
+
 
         // 1. Lấy trạng thái hiện tại (ví dụ: đang mở hay đang đóng)
         bool currentStatus = panelAnimator.GetBool(IsOpenParam);

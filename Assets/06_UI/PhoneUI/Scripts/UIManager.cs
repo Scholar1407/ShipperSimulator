@@ -9,12 +9,7 @@ public class UIManager : MonoBehaviour
 {
     public GameObject HomeScreen;
     public GameObject ClockManager;
-    public GameObject UI_Settings;
     public GameObject UI_Delivery;
-    public GameObject UI_Gmail;
-    public GameObject UI_Shop;
-    public GameObject UI_ListView;
-    public GameObject UI_Map;
 
     [SerializeField]
     private List<GameObject> uiList;
@@ -29,12 +24,7 @@ public class UIManager : MonoBehaviour
         {
             uiList = new List<GameObject>
             {
-                UI_Settings,
-                UI_Delivery,
-                UI_Gmail,
-                UI_Shop,
-                UI_ListView,
-                UI_Map
+                UI_Delivery
             };
         }
     }
@@ -109,12 +99,8 @@ public class UIManager : MonoBehaviour
         currentOpen = uiToOpen;
     }
 
-    public void OpenSettings() => OpenUI(UI_Settings);
     public void OpenDelivery() => OpenUI(UI_Delivery);
-    public void OpenGmail() => OpenUI(UI_Gmail);
-    public void OpenShop() => OpenUI(UI_Shop);
-    public void OpenListView() => OpenUI(UI_ListView);
-    public void OpenMap() => OpenUI(UI_Map);
+
 
     public void CloseUI(GameObject uiToClose)
     {

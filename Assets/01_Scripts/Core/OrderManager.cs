@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
+using UnityEngine.UI;
 
 public class OrderManager : MonoBehaviour
 {
@@ -15,9 +16,9 @@ public class OrderManager : MonoBehaviour
     [Header("Dữ liệu Map (Kéo các điểm vào đây)")]
     public List<LocationPoint> pickupPoints; 
     public List<LocationPoint> deliveryPoints;
-
+    
     [Header("Trạng thái")]
-    public bool isOnline = true;
+    public bool isOnline = false;
     public bool isAccepted = false; 
     public OrderData currentActiveOrder; 
     private float _orderStartTime;
