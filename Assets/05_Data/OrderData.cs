@@ -4,16 +4,17 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "NewOrder", menuName = "Shipper/Order Data")]
 public class OrderData : ScriptableObject
 {
-    public string customerName = "NPC Customer";
-    public string itemDescription = "Fast Food";
+    [Header("Thông tin hiển thị")]
+    public string customerName = "Khách Hàng";
+    public string itemDescription = "Kiện hàng";
+    public Sprite itemIcon;
     
-    [Header("Delivery Locations")]
-    // (Tọa độ sẽ được xác định trong Unity Editor)
-    public Vector3 pickupLocation; 
-    public Vector3 dropoffLocation;
 
-    [Header("Time & Money")]
-    public float basePayment = 9000f; // Tiền cơ bản
-    public float baseTimeLimit = 300f; // Giới hạn thời gian (giây game)
-    public float distance; // Khoảng cách (tính toán sau)
+    [Header("Cấu hình Giá & Thời gian")]
+    public float basePayment = 15000f; 
+    public float baseTimeLimit = 300f;
+
+    [Header("Delivery Locations")]
+    [HideInInspector] public Transform pickupLocation; 
+    [HideInInspector] public Transform deliveryLocation;
 }

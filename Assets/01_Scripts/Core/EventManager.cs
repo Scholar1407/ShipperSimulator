@@ -18,7 +18,7 @@ public class EventManager : MonoBehaviour
 
     // Sự kiện quản lý thông số liên quan đến player
     public event Action OnPlayerDeath;
-    public event Action<float> OnMoneyChanged;
+    public event Action<float, float> OnMoneyChanged;
     
     // Sự kiện quản lý tương tác bản đồ
     public event Action<string> OnTrafficLightRed;
@@ -41,9 +41,9 @@ public class EventManager : MonoBehaviour
         OnPlayerDeath?.Invoke();
     }
 
-    public void MoneyChanged(float newAmount)
+    public void MoneyChanged(float currentBalance, float amountChanged)
     {
-        OnMoneyChanged?.Invoke(newAmount);
+        OnMoneyChanged?.Invoke(currentBalance, amountChanged);
     }
 
     public void TrafficLightRed(string intersectionID)
