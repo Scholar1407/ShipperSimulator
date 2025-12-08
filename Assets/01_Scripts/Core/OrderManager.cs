@@ -9,7 +9,7 @@ public class OrderManager : MonoBehaviour
 
     [Header("Cấu hình")]
     public float maxOrderDistance = 50f;
-    public float scanInterval = 15f; // Quét tìm đơn mỗi 5 giây
+    public float scanInterval = 15f;
     public float playerRating = 5.0f;
     public List<OrderData> orderTemplates; // Các món ăn mẫu (Kéo vào từ Project)
 
@@ -139,7 +139,6 @@ public class OrderManager : MonoBehaviour
             location.HideVisual(); // Tắt vòng tròn vàng
             currentActiveOrder.deliveryLocation.GetComponent<LocationPoint>().ShowVisual(false); // Hiện vòng tròn xanh ở điểm giao false = màu xanh
             // Xóa tham chiếu pickup để không trigger lại (hoặc dùng biến bool hasPickedUp)
-            // Ở đây mình làm đơn giản là set null cái pickupLocation trong data tạm
             currentActiveOrder.pickupLocation = null;
 
             DeliveryUIManager.Instance.ShowNotification("Đã lấy hàng! Giao lẹ đi cu.");
