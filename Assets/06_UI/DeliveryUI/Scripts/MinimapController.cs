@@ -4,9 +4,9 @@
 public class MinimapController : MonoBehaviour
 {
     [Header("Cài đặt Follow")]
-    public Transform playerTransform; // Kéo Player vào đây
-    public Camera minimapCamera;      // Kéo Camera Minimap vào đây
-    public float cameraHeight = -10f; // Độ cao Z
+    public Transform playerTransform;
+    public Camera minimapCamera;
+    public float cameraHeight = -10f;
 
     [Header("Cài đặt Chỉ đường")]
     public LineRenderer lineRenderer;
@@ -14,9 +14,9 @@ public class MinimapController : MonoBehaviour
     public float pathWidth = 0.5f;
 
     [Header("Cài đặt Phím tắt")]
-    public KeyCode toggleKey = KeyCode.M; // Phím tắt mặc định là M
-    public GameObject minimapUI;          // Kéo cái khung tròn UI (MinimapMask) vào đây
-    public GameObject minimap_broder;     // Kéo cái viền Minimap vào đây
+    public KeyCode toggleKey = KeyCode.M;
+    public GameObject minimapUI;
+    public GameObject minimap_broder;
 
     private bool isMinimapVisible = true;
 
@@ -41,13 +41,11 @@ public class MinimapController : MonoBehaviour
         lineRenderer.sortingLayerName = "Default";
         lineRenderer.sortingOrder = 10;
 
-        // Đảm bảo trạng thái ban đầu cho cả UI và Border
         SetMinimapState(isMinimapVisible);
     }
 
     private void Update()
     {
-        // Kiểm tra phím tắt
         if (Input.GetKeyDown(toggleKey))
         {
             ToggleMinimap();
@@ -56,7 +54,7 @@ public class MinimapController : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (!isMinimapVisible) return; // Nếu tắt map thì không cần update camera
+        if (!isMinimapVisible) return;
 
         if (playerTransform != null && minimapCamera != null)
         {
@@ -74,34 +72,15 @@ public class MinimapController : MonoBehaviour
         SetMinimapState(isMinimapVisible);
     }
 
-    // Hàm phụ trợ để bật/tắt đồng bộ mọi thứ
     private void SetMinimapState(bool isVisible)
     {
-        // 1. Bật/Tắt UI Mask
-        if (minimapUI != null)
-        {
-            minimapUI.SetActive(isVisible);
-        }
-
-        // 2. Bật/Tắt Viền (Border) - Mới thêm vào
-        if (minimap_broder != null)
-        {
-            minimap_broder.SetActive(isVisible);
-        }
-
-        // 3. Bật/Tắt Camera (để tiết kiệm hiệu năng khi không dùng)
-        if (minimapCamera != null)
-        {
-            minimapCamera.enabled = isVisible;
-        }
-
-        // 4. Tắt đường chỉ dẫn nếu map tắt
-        if (!isVisible)
-        {
-            lineRenderer.enabled = false;
-        }
+        if (minimapUI != null) minimapUI.SetActive(isVisible);
+        if (minimap_broder != null) minimap_broder.SetActive(isVisible);
+        if (minimapCamera != null) minimapCamera.enabled = isVisible;
+        if (!isVisible) lineRenderer.enabled = false;
     }
 
+    // --- HÀM SỬA LỖI LOGIC ---
     private void HandleNavigationLine()
     {
         if (OrderManager.Instance != null &&
@@ -111,8 +90,19 @@ public class MinimapController : MonoBehaviour
             Transform target = null;
             OrderData order = OrderManager.Instance.currentActiveOrder;
 
-            if (order.pickupLocation != null) target = order.pickupLocation;
-            else if (order.deliveryLocation != null) target = order.deliveryLocation;
+            // --- SỬA ĐỔI QUAN TRỌNG TẠI ĐÂY ---
+            // Thay vì kiểm tra pickupLocation != null, ta kiểm tra biến hasPickedUp của OrderManager
+
+            if (!OrderManager.Instance.hasPickedUp)
+            {
+                // Chưa lấy hàng -> Vẽ đường đến điểm Lấy
+                target = order.pickupLocation;
+            }
+            else
+            {
+                // Đã lấy hàng -> Vẽ đường đến điểm Giao
+                target = order.deliveryLocation;
+            }
 
             if (target != null)
             {
@@ -120,8 +110,14 @@ public class MinimapController : MonoBehaviour
                 lineRenderer.SetPosition(0, playerTransform.position);
                 lineRenderer.SetPosition(1, target.position);
             }
-            else lineRenderer.enabled = false;
+            else
+            {
+                lineRenderer.enabled = false;
+            }
         }
-        else lineRenderer.enabled = false;
+        else
+        {
+            lineRenderer.enabled = false;
+        }
     }
 }
