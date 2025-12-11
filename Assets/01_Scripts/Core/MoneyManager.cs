@@ -5,7 +5,12 @@ public class MoneyManager : MonoBehaviour
     public static MoneyManager Instance { get; private set; }
 
     [Header("Current Balance")]
-    [SerializeField] private float currentMoney = 36000f; // Số dư khởi điểm
+    [SerializeField] private float currentMoney = 36000f;
+
+    void Start()
+    {
+        Invoke(nameof(LoadSavedMoney), 0.1f);
+    }
 
     private void Awake()
     {
@@ -48,5 +53,17 @@ public class MoneyManager : MonoBehaviour
             EventManager.Instance.MoneyChanged(currentMoney, -amount);
         }
         return true;
+    }
+    
+    void LoadSavedMoney()
+    {
+        if (DatabaseManager.Instance != null && DatabaseManager.Instance.CurrentProfile != null)
+        {
+            // Lấy tiền từ DB
+            currentMoney = DatabaseManager.Instance.CurrentProfile.CurrentMoney;
+            
+            // Cập nhật UI (nếu có sự kiện)
+            // EventManager.Instance.MoneyChanged(currentMoney);
+        }
     }
 }

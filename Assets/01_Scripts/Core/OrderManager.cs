@@ -11,7 +11,7 @@ public class OrderManager : MonoBehaviour
     public float maxOrderDistance = 50f;
     public float scanInterval = 15f;
     public float playerRating = 5.0f;
-    public List<OrderData> orderTemplates; // Các món ăn mẫu (Kéo vào từ Project)
+    public List<OrderData> orderTemplates;
 
     [Header("Dữ liệu Map (Kéo các điểm vào đây)")]
     public List<LocationPoint> pickupPoints; 
@@ -19,7 +19,8 @@ public class OrderManager : MonoBehaviour
     
     [Header("Trạng thái")]
     public bool isOnline = false;
-    public bool isAccepted = false; 
+    public bool isAccepted = false;
+    public bool hasPickedUp = false;
     public OrderData currentActiveOrder; 
     private float _orderStartTime;
 
@@ -53,7 +54,8 @@ public class OrderManager : MonoBehaviour
     private void CreateOrder()
     {
         isAccepted = false;
-
+        hasPickedUp = false;
+        
         if (orderTemplates.Count == 0 || pickupPoints.Count == 0 || deliveryPoints.Count == 0) return;
         
         // 1. Tạo bản sao đơn hàng
@@ -119,10 +121,27 @@ public class OrderManager : MonoBehaviour
         if (DeliveryUIManager.Instance != null)
             DeliveryUIManager.Instance.ShowNotification("Đã nhận đơn! Hãy đến điểm lấy hàng.");
         
+        if (DatabaseManager.Instance != null)
+        {
+            // Lấy tên địa điểm từ LocationPoint
+            string pickupName = currentActiveOrder.pickupLocation.GetComponent<LocationPoint>().locationName;
+            string dropoffName = currentActiveOrder.deliveryLocation.GetComponent<LocationPoint>().locationName;
+
+            // Gọi Database lưu trạng thái "Đã nhận"
+            DatabaseManager.Instance.LogAcceptedOrder(pickupName, dropoffName, currentActiveOrder.basePayment);
+        }
     }
 
     public void DeclineOrder()
     {
+        if (DatabaseManager.Instance != null && currentActiveOrder != null)
+        {
+            string pickupName = currentActiveOrder.pickupLocation.GetComponent<LocationPoint>().locationName;
+            string dropoffName = currentActiveOrder.deliveryLocation.GetComponent<LocationPoint>().locationName;
+
+            DatabaseManager.Instance.LogDeclinedOrder(pickupName, dropoffName, currentActiveOrder.basePayment);
+        }
+
         if (currentActiveOrder != null) Destroy(currentActiveOrder);
 
         // [Logic giảm tỷ lệ nhận chuyến] thêm sau
@@ -134,25 +153,30 @@ public class OrderManager : MonoBehaviour
         if (currentActiveOrder == null || !isAccepted) return;
         
         // 1. Kiểm tra lấy hàg
-        if (location.transform == currentActiveOrder.pickupLocation)
+        if (!hasPickedUp && location.transform == currentActiveOrder.pickupLocation)
         {
-            location.HideVisual(); // Tắt vòng tròn vàng
-            currentActiveOrder.deliveryLocation.GetComponent<LocationPoint>().ShowVisual(false); // Hiện vòng tròn xanh ở điểm giao false = màu xanh
-            // Xóa tham chiếu pickup để không trigger lại (hoặc dùng biến bool hasPickedUp)
-            currentActiveOrder.pickupLocation = null;
+            location.HideVisual(); 
+            
+            // Hiện vòng tròn xanh ở điểm giao
+            if (currentActiveOrder.deliveryLocation != null)
+                currentActiveOrder.deliveryLocation.GetComponent<LocationPoint>().ShowVisual(false);
 
-            DeliveryUIManager.Instance.ShowNotification("Đã lấy hàng! Giao lẹ đi cu.");
+            hasPickedUp = true; 
+
+            if (DeliveryUIManager.Instance != null)
+                DeliveryUIManager.Instance.ShowNotification("Đã lấy hàng! Hãy đi giao.");
         }
         // 2. Kiểm tra giao hàng
-        else if (location.transform == currentActiveOrder.deliveryLocation) {
-            if (currentActiveOrder.pickupLocation == null)
-            {
-                location.HideVisual();
-                CompleteOrder();
-                DeliveryUIManager.Instance.ShowNotification("Done");
-            }
+        else if (hasPickedUp && location.transform == currentActiveOrder.deliveryLocation)
+        {
+            location.HideVisual();
+            CompleteOrder();
+            
+            if (DeliveryUIManager.Instance != null)
+                DeliveryUIManager.Instance.ShowNotification("Giao thành công!");
         }
     }
+    
     public void CompleteOrder()
     {
         if (currentActiveOrder == null) return;
@@ -163,11 +187,22 @@ public class OrderManager : MonoBehaviour
         if (MoneyManager.Instance != null) 
             MoneyManager.Instance.AddMoney(finalPayment);
         
+        if (DatabaseManager.Instance != null)
+        {
+            // pickupLocation vẫn tồn tại, lấy tên thoải mái
+            string pickupName = currentActiveOrder.pickupLocation.GetComponent<LocationPoint>().locationName;
+            string dropoffName = currentActiveOrder.deliveryLocation.GetComponent<LocationPoint>().locationName;
+
+            DatabaseManager.Instance.CompleteOrder(pickupName, dropoffName, currentActiveOrder.basePayment);
+        }
+
         Debug.Log($"✅ Giao thành công kiện hàng: {currentActiveOrder.itemDescription}. Nhận {finalPayment}đ");
         
         // Hủy đơn hàng hiện tại
         Destroy(currentActiveOrder); 
         currentActiveOrder = null;
+        isAccepted = false;
+        hasPickedUp = false;
     }
 
     private float CalculateRating(float timeSpent)
