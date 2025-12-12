@@ -19,7 +19,7 @@ public class TrafficCar : MonoBehaviour
     {
         if (currentTarget == null)
         {
-            Debug.Log("Xe đứng yên do: Không có mục tiêu (Null)"); 
+            Destroy(gameObject);
             return;
         }
 
