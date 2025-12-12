@@ -14,7 +14,7 @@ public class HistoryUIManager : MonoBehaviour
     {
         // Bấm TAB để bật/tắt
         if (Input.GetKeyDown(KeyCode.Tab))
-        {
+        {  
             ToggleHistory();
         }
     }
@@ -27,11 +27,13 @@ public class HistoryUIManager : MonoBehaviour
         if (isOpen)
         {
             LoadHistory();
+            Time.timeScale = 0;
             // Khóa di chuyển Player
             if (DeliveryUIManager.Instance != null) DeliveryUIManager.Instance.isUIOpen = true;
         }
         else
-        {
+        {   
+            Time.timeScale = 1;
             // Mở khóa di chuyển
             if (DeliveryUIManager.Instance != null) DeliveryUIManager.Instance.isUIOpen = false;
         }
