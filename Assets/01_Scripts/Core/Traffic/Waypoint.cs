@@ -8,6 +8,7 @@ public class Waypoint : MonoBehaviour
     [Header("Cấu hình hiển thị")]
     public float gizmoRadius = 0.3f;
     public Color gizmoColor = Color.cyan;
+    public Color lineColor = Color.yellow;
 
     private void OnDrawGizmos()
     {
@@ -16,7 +17,7 @@ public class Waypoint : MonoBehaviour
 
         if (nextWaypoint != null)
         {
-            Gizmos.color = Color.yellow;
+            Gizmos.color = lineColor;
             Gizmos.DrawLine(transform.position, nextWaypoint.transform.position);
         }
     }
