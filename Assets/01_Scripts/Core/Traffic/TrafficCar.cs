@@ -52,10 +52,8 @@ public class TrafficCar : MonoBehaviour
 
             // Xử lý Lật (Flip)
             Vector3 scale = transform.localScale;
-            if (direction.x > 0)
-                scale.x = Mathf.Abs(scale.x); // Đi Phải -> Scale Dương
-            else
-                scale.x = -Mathf.Abs(scale.x); // Đi Trái -> Scale Âm
+            if (direction.x > 0) scale.x = Mathf.Abs(scale.x); // Đi Phải -> Scale Dương
+            else scale.x = -Mathf.Abs(scale.x); // Đi Trái -> Scale Âm
             
             transform.localScale = scale;
         }
