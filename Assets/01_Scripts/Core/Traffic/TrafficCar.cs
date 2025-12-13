@@ -78,25 +78,14 @@ public class TrafficCar : MonoBehaviour
                 // Đi Xuống -> Xoay mũi xuống đất (-90 độ)
                 transform.rotation = Quaternion.Euler(0, 0, -90);
             }
-
-        if (Vector2.Distance(transform.position, currentTarget.transform.position) < 0.1f)
+        }
+            
+        if (Vector2.Distance(transform.position, currentTarget.transform.position) < 0.5f)
         {
             // Nếu có điểm tiếp theo -> Đi tiếp
             if (currentTarget.nextWaypoint != null)
-            {
                 currentTarget = currentTarget.nextWaypoint;
-            }
-            else
-            {
-                Destroy(gameObject); // Hết đường tự hủy
-            }
-        }
-        }
-
-        // 3. Chuyển điểm
-        if (Vector2.Distance(transform.position, currentTarget.transform.position) < 0.1f)
-        {
-            currentTarget = currentTarget.nextWaypoint;
+            else Destroy(gameObject); // Hết đường tự hủy
         }
     }   
 
