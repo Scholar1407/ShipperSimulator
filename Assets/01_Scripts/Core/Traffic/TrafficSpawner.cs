@@ -1,7 +1,6 @@
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
-using Unity.VisualScripting;
 
 public class TrafficSpawner : MonoBehaviour
 {
@@ -17,7 +16,6 @@ public class TrafficSpawner : MonoBehaviour
     public float maxSpawnTime = 20f;
     public int maxCars = 10;
 
-    
     private Transform playerTransform;
 
     void Start()
