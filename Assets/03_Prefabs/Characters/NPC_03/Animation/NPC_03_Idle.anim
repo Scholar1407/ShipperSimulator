@@ -6,7 +6,7 @@ AnimationClip:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Komi-san_Idle
+  m_Name: NPC_03_Idle
   serializedVersion: 7
   m_Legacy: 0
   m_Compressed: 0
@@ -22,13 +22,13 @@ AnimationClip:
     curve:
     - time: 0
       value: {fileID: 762076637011794277, guid: a04989adf14b93d4c9b15aa3abd16df1, type: 3}
-    - time: 0.6
+    - time: 0.16666667
       value: {fileID: -2326143354304707774, guid: a04989adf14b93d4c9b15aa3abd16df1, type: 3}
-    - time: 1.2
+    - time: 0.31666666
       value: {fileID: 1623463230587262681, guid: a04989adf14b93d4c9b15aa3abd16df1, type: 3}
-    - time: 1.8166667
+    - time: 0.46666667
       value: {fileID: -5156698401577920703, guid: a04989adf14b93d4c9b15aa3abd16df1, type: 3}
-    - time: 2.4166667
+    - time: 0.6333333
       value: {fileID: -1235697360980127789, guid: a04989adf14b93d4c9b15aa3abd16df1, type: 3}
     attribute: m_Sprite
     path: 
@@ -62,7 +62,7 @@ AnimationClip:
     m_AdditiveReferencePoseClip: {fileID: 0}
     m_AdditiveReferencePoseTime: 0
     m_StartTime: 0
-    m_StopTime: 2.4333334
+    m_StopTime: 0.65
     m_OrientationOffsetY: 0
     m_Level: 0
     m_CycleOffset: 0
