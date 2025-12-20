@@ -56,6 +56,13 @@ public class PlayerController : MonoBehaviour
         // Cập nhật trạng thái lái xe cho Animator
         animator.SetBool("isRiding", isRidingVehicle);
 
+        bool isPushing = false;
+        if (isRidingVehicle && currentVehicle != null) // Chỉ kiểm tra dắt bộ khi đang trên xe
+            if (currentVehicle.IsOutOfFuel()) // Nếu xe báo hết xăng -> Bật mode dắt bộ
+                isPushing = true;
+
+        animator.SetBool("isPushing", isPushing);
+
         // Logic Animation khi đi bộ
         // if (!isRidingVehicle)
         // {
@@ -138,7 +145,9 @@ public class PlayerController : MonoBehaviour
 
         isRidingVehicle = !isRidingVehicle;
         SpriteRenderer vehicleSprite = currentVehicle.GetComponent<SpriteRenderer>();
-
+        // Lấy FuelController từ xe để bật/tắt UI
+        FuelController fuelController = currentVehicle.GetComponent<FuelController>();
+        
         if (isRidingVehicle)
         {
             rb.bodyType = RigidbodyType2D.Kinematic;  // Player: Kinematic (Tắt vật lý, di chuyển theo xe)
@@ -150,6 +159,9 @@ public class PlayerController : MonoBehaviour
 
             // Đặt Player vào vị trí Xe
             transform.position = currentVehicle.transform.position;
+
+            // BẬT UI XĂNG
+            if (fuelController != null) fuelController.ToggleFuelUI(true);
             Debug.Log("Bấm E để xuống xe");
         }
         else
@@ -164,6 +176,7 @@ public class PlayerController : MonoBehaviour
             // Đặt Player xuống bên cạnh xe (tránh bị kẹt)
             transform.position = currentVehicle.transform.position + new Vector3(0, -1/2, 0);
 
+            // Logic flip
             Vector3 vehicleScale = currentVehicle.transform.localScale;
             vehicleScale.x = Mathf.Abs(vehicleScale.x) * lastFacingDirection;
             currentVehicle.transform.localScale = vehicleScale;
@@ -171,7 +184,9 @@ public class PlayerController : MonoBehaviour
             Vector3 playerScale = transform.localScale;
             playerScale.x = Mathf.Abs(playerScale.x) * lastFacingDirection;
             transform.localScale = playerScale;
-            
+
+            // TẮT UI XĂNG
+            if (fuelController != null) fuelController.ToggleFuelUI(false);
             Debug.Log("Bấm E để lên xe");
         }
     }
