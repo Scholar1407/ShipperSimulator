@@ -14,6 +14,7 @@ public class PlayerController : MonoBehaviour
 
     // Tham chiếu đến xe (sẽ gắn vào đối tượng xe)
     private VehicleController currentVehicle;
+    private VehicleController nearbyVehicle;
     private float lastFacingDirection = 1f;
     
     void Start()
@@ -27,10 +28,13 @@ public class PlayerController : MonoBehaviour
     {   
         if (checkInputLock()) return;
 
-        // 1. Lấy Input
+        // 1. Lấy Input Di chuyển
         HandleInput();
+        
+        // 2. Lấy Input Tương tác (Bấm E) - THÊM MỚI VÀO ĐÂY
+        HandleInteraction();
 
-        // 2. Gửi input cho Animator
+        // 3. Gửi input cho Animator
         HandleAnimations();
     }
 
@@ -55,6 +59,13 @@ public class PlayerController : MonoBehaviour
 
         // Cập nhật trạng thái lái xe cho Animator
         animator.SetBool("isRiding", isRidingVehicle);
+
+        bool isPushing = false;
+        if (isRidingVehicle && currentVehicle != null) // Chỉ kiểm tra dắt bộ khi đang trên xe
+            if (currentVehicle.IsOutOfFuel()) // Nếu xe báo hết xăng -> Bật mode dắt bộ
+                isPushing = true;
+
+        animator.SetBool("isPushing", isPushing);
 
         // Logic Animation khi đi bộ
         // if (!isRidingVehicle)
@@ -121,6 +132,28 @@ public class PlayerController : MonoBehaviour
             currentVehicle.transform.localScale = vehicleScale;
         }
     }
+    
+    private void HandleInteraction()
+    {
+        if (Input.GetKeyDown(KeyCode.E))
+        {
+            // TRƯỜNG HỢP 1: Đang lái xe -> Thì xuống xe
+            if (isRidingVehicle)
+            {
+                ToggleVehicle();
+            }
+            // TRƯỜNG HỢP 2: Chưa lái xe NHƯNG có xe bên cạnh -> Thì lên xe
+            else if (nearbyVehicle != null)
+            {
+                AttemptToggleVehicle(nearbyVehicle);
+            }
+        }
+    }
+
+    public void SetNearbyVehicle(VehicleController vehicle)
+    {
+        nearbyVehicle = vehicle;
+    }
 
     public void AttemptToggleVehicle(VehicleController vehicle)
     {
@@ -128,7 +161,6 @@ public class PlayerController : MonoBehaviour
         {
             currentVehicle = vehicle;
         }
-
         ToggleVehicle();
     }
     
@@ -138,11 +170,14 @@ public class PlayerController : MonoBehaviour
 
         isRidingVehicle = !isRidingVehicle;
         SpriteRenderer vehicleSprite = currentVehicle.GetComponent<SpriteRenderer>();
+        FuelController fuelController = currentVehicle.GetComponent<FuelController>(); // Lấy FuelController
+        Collider2D playerCollider = GetComponent<Collider2D>();
 
         if (isRidingVehicle)
         {
             rb.bodyType = RigidbodyType2D.Kinematic;  // Player: Kinematic (Tắt vật lý, di chuyển theo xe)
-            GetComponent<SpriteRenderer>().enabled = true;
+            if (playerCollider != null) playerCollider.enabled = false;
+            GetComponent<SpriteRenderer>().enabled = true;  
             
             // Xe: Dynamic (Bật vật lý và điều khiển)
             currentVehicle.GetComponent<Rigidbody2D>().bodyType = RigidbodyType2D.Dynamic;
@@ -150,11 +185,17 @@ public class PlayerController : MonoBehaviour
 
             // Đặt Player vào vị trí Xe
             transform.position = currentVehicle.transform.position;
+
+            // BẬT UI XĂNG
+            if (fuelController != null) fuelController.ToggleFuelUI(true);
+
+            nearbyVehicle = null;
             Debug.Log("Bấm E để xuống xe");
         }
         else
         {
             rb.bodyType = RigidbodyType2D.Dynamic;     // Player: Dynamic (Bật lại vật lý)
+            if (playerCollider != null) playerCollider.enabled = true;
             
             // Xe: Kinematic (Tắt vật lý, dừng lại, và HIỆN lại Sprite xe)
             currentVehicle.GetComponent<Rigidbody2D>().bodyType = RigidbodyType2D.Kinematic;
@@ -164,6 +205,7 @@ public class PlayerController : MonoBehaviour
             // Đặt Player xuống bên cạnh xe (tránh bị kẹt)
             transform.position = currentVehicle.transform.position + new Vector3(0, -1/2, 0);
 
+            // Logic flip
             Vector3 vehicleScale = currentVehicle.transform.localScale;
             vehicleScale.x = Mathf.Abs(vehicleScale.x) * lastFacingDirection;
             currentVehicle.transform.localScale = vehicleScale;
@@ -171,7 +213,11 @@ public class PlayerController : MonoBehaviour
             Vector3 playerScale = transform.localScale;
             playerScale.x = Mathf.Abs(playerScale.x) * lastFacingDirection;
             transform.localScale = playerScale;
-            
+
+            // TẮT UI XĂNG
+            if (fuelController != null) fuelController.ToggleFuelUI(false);
+
+            nearbyVehicle = currentVehicle;
             Debug.Log("Bấm E để lên xe");
         }
     }

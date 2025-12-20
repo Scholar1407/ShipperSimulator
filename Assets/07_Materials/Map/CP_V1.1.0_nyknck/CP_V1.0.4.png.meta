@@ -13779,6 +13779,50 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: CP_V1.0.4_599
+      rect:
+        serializedVersion: 2
+        x: 113
+        y: 998
+        width: 4
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 498a1fb1d308d6843aa09e4813af99db
+      internalID: -1100525633
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BigHouse_1
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 896
+        width: 48
+        height: 96
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dcdd9dd7a1cd14c409a0734fb10b325c
+      internalID: -271053312
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
@@ -13795,6 +13839,7 @@ TextureImporter:
       - key: SpriteEditor.SliceSettings
         value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":16.0,"y":16.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":false,"isAlternate":false}'
     nameFileIdTable:
+      BigHouse_1: -271053312
       CP_V1.0.4_0: 6669971175496074141
       CP_V1.0.4_1: 2776858760641423503
       CP_V1.0.4_10: 2178492917190364348
@@ -14350,6 +14395,7 @@ TextureImporter:
       CP_V1.0.4_596: -736464106
       CP_V1.0.4_597: -630086476
       CP_V1.0.4_598: 1989585633
+      CP_V1.0.4_599: -1100525633
       CP_V1.0.4_6: -493061890987620958
       CP_V1.0.4_60: 440390153291341901
       CP_V1.0.4_61: 276552327841910604

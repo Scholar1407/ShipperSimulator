@@ -1,0 +1,192 @@
+﻿using UnityEngine;
+using System;
+
+public class PlayerControl : MonoBehaviour
+{
+    // Cấu hình Stat
+    [Header("Stats")]
+    public float baseMoveSpeed = 3f;
+    public bool isRidingVehicle = false;
+
+    private Rigidbody2D rb;
+    private Animator animator;
+    private Vector2 movementInput;
+
+    // Tham chiếu đến xe (sẽ gắn vào đối tượng xe)
+    private VehicleControl currentVehicle;
+    private float lastFacingDirection = 1f;
+
+    void Start()
+    {
+        rb = GetComponent<Rigidbody2D>();
+        rb.freezeRotation = true;
+        animator = GetComponent<Animator>();
+    }
+
+    void Update()
+    {
+        if (checkInputLock()) return;
+
+        // 1. Lấy Input
+        HandleInput();
+
+        // 2. Gửi input cho Animator
+        HandleAnimations();
+    }
+
+    void LateUpdate()
+    {
+        HandleFlipping();
+        if (isRidingVehicle && currentVehicle != null)
+        {
+            transform.position = currentVehicle.transform.position;
+        }
+    }
+    void FixedUpdate()
+    {
+        HandleMovement();
+    }
+
+    private void HandleInput()
+    {
+        movementInput.x = Input.GetAxisRaw("Horizontal");
+        movementInput.y = Input.GetAxisRaw("Vertical");
+    }
+
+    private void HandleAnimations()
+    {
+        if (animator == null) return;
+
+        // Cập nhật trạng thái lái xe cho Animator
+        animator.SetBool("isRiding", isRidingVehicle);
+
+        // Logic Animation khi đi bộ
+        // if (!isRidingVehicle)
+        // {
+        bool isMoving = movementInput.sqrMagnitude > 0.01f;
+        animator.SetBool("isMoving", isMoving);
+
+        if (isMoving)
+        {
+            animator.SetFloat("moveX", movementInput.x);
+            animator.SetFloat("moveY", movementInput.y);
+        }
+        // }
+        // else if (isRidingVehicle)
+        // {
+        //     bool isMoving = movementInput.sqrMagnitude > 0.01f;
+        //     animator.SetBool("isMoving", isMoving);
+
+        //     if (isMoving)
+        //     {
+        //         animator.SetFloat("moveX", movementInput.x);
+        //         animator.SetFloat("moveY", movementInput.y);
+        //     }
+        // }
+    }
+
+    private void HandleMovement()
+    {
+        if (isRidingVehicle && currentVehicle != null)
+        {
+            currentVehicle.HandleInput(movementInput);
+            return;
+        }
+
+        // 1. Tính toán hệ số giảm hiệu suất tốc độ
+        float speedMultiplier = 1.0f;
+        if (StatSystem.Instance != null) speedMultiplier = StatSystem.Instance.GetCurrentSpeedMultiplier();
+        float finalSpeed = baseMoveSpeed * speedMultiplier;
+
+        // 2. Thực hiện di chuyển
+        if (rb != null)
+        {
+            rb.MovePosition(rb.position + movementInput.normalized * finalSpeed * Time.fixedDeltaTime);
+        }
+    }
+
+    private void HandleFlipping()
+    {
+        if (movementInput.x > 0) lastFacingDirection = 1f;
+        else if (movementInput.x < 0) lastFacingDirection = -1f;
+
+        float animatedScaleX = Mathf.Abs(transform.localScale.x);
+        float animatedScaleY = transform.localScale.y;
+        float finalDirection = lastFacingDirection;
+
+        if (isRidingVehicle) finalDirection *= -1; // Này là do animation bị ngược nên sài trick lỏ 
+
+        transform.localScale = new Vector3(animatedScaleX * finalDirection, animatedScaleY, transform.localScale.z);
+
+        if (isRidingVehicle && currentVehicle != null)
+        {
+            Vector3 vehicleScale = currentVehicle.transform.localScale;
+            vehicleScale.x = Mathf.Abs(vehicleScale.x) * finalDirection;
+            currentVehicle.transform.localScale = vehicleScale;
+        }
+    }
+
+    public void AttemptToggleVehicle(VehicleControl vehicle)
+    {
+        if (!isRidingVehicle)
+        {
+            currentVehicle = vehicle;
+        }
+
+        ToggleVehicle();
+    }
+
+    private void ToggleVehicle()
+    {
+        if (currentVehicle == null) return;
+
+        isRidingVehicle = !isRidingVehicle;
+        SpriteRenderer vehicleSprite = currentVehicle.GetComponent<SpriteRenderer>();
+
+        if (isRidingVehicle)
+        {
+            rb.bodyType = RigidbodyType2D.Kinematic;  // Player: Kinematic (Tắt vật lý, di chuyển theo xe)
+            GetComponent<SpriteRenderer>().enabled = true;
+
+            // Xe: Dynamic (Bật vật lý và điều khiển)
+            currentVehicle.GetComponent<Rigidbody2D>().bodyType = RigidbodyType2D.Dynamic;
+            if (vehicleSprite != null) vehicleSprite.enabled = false;
+
+            // Đặt Player vào vị trí Xe
+            transform.position = currentVehicle.transform.position;
+            Debug.Log("Bấm E để xuống xe");
+        }
+        else
+        {
+            rb.bodyType = RigidbodyType2D.Dynamic;
+
+            currentVehicle.GetComponent<Rigidbody2D>().bodyType = RigidbodyType2D.Kinematic;
+            currentVehicle.GetComponent<Rigidbody2D>().linearVelocity = Vector2.zero;
+            if (vehicleSprite != null) vehicleSprite.enabled = true;
+
+            // SỬA: Phải dùng 0.5f (số thực) thay vì 1/2
+            transform.position = currentVehicle.transform.position + new Vector3(0, -1 / 2, 0);
+
+            Vector3 vehicleScale = currentVehicle.transform.localScale;
+            vehicleScale.x = Mathf.Abs(vehicleScale.x) * lastFacingDirection;
+            currentVehicle.transform.localScale = vehicleScale;
+
+            Vector3 playerScale = transform.localScale;
+            playerScale.x = Mathf.Abs(playerScale.x) * lastFacingDirection;
+            transform.localScale = playerScale;
+
+            Debug.Log("Bấm E để lên xe");
+        }
+    }
+
+    private bool checkInputLock()
+    {
+        if (DeliveryUIManager.Instance != null && DeliveryUIManager.Instance.isUIOpen)
+        {
+            movementInput = Vector2.zero;
+            return true;
+        }
+
+        return false;
+    }
+}

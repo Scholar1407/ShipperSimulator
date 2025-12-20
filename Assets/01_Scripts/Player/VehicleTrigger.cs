@@ -6,41 +6,30 @@ public class VehicleTrigger : MonoBehaviour
     [Tooltip("Kéo đối tượng có script VehicleController vào đây")]
     public VehicleController vehicle;
 
-    private bool playerIsNearby = false;
-    private PlayerController playerRef;
-
-
-    void Update()
-    {
-        if (playerIsNearby && Input.GetKeyDown(KeyCode.E) && playerRef != null && !playerRef.isRidingVehicle)
-        {
-            playerRef.AttemptToggleVehicle(vehicle);
-        }
-        else if (playerRef != null && playerRef.isRidingVehicle && Input.GetKeyDown(KeyCode.E))
-        {
-            playerRef.AttemptToggleVehicle(vehicle);
-        }
-    }
-
     private void OnTriggerEnter2D(Collider2D other)
     {
         if (other.CompareTag("Player"))
         {
-            playerRef = other.GetComponent<PlayerController>();
-            if (playerRef != null)
+            PlayerController player = other.GetComponent<PlayerController>();
+            if (player != null)
             {
-                playerIsNearby = true;
+                // Báo cho Player biết: "Tôi là cái xe, tôi đang ở cạnh bạn"
+                player.SetNearbyVehicle(vehicle);
                 Debug.Log("Gần xe: Nhấn E để lên xe.");
             }
         }
     }
 
-    private void OnTriggerExit2D(Collider2D Other)
+    private void OnTriggerExit2D(Collider2D other)
     {
-        if (Other.CompareTag("Player"))
+        if (other.CompareTag("Player"))
         {
-            playerIsNearby = false;
-            playerRef = null;
+            PlayerController player = other.GetComponent<PlayerController>();
+            if (player != null)
+            {
+                // Báo cho Player biết: "Bạn đi xa rồi, quên tôi đi"
+                player.SetNearbyVehicle(null);
+            }
         }
     }
 }
