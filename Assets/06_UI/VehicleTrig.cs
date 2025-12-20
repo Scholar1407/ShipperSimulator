@@ -19,17 +19,13 @@ public class VehicleTrigg : MonoBehaviour
 
     void Update()
     {
-        // SỬA: Logic gói gọn, dùng return để tránh xung đột trong 1 frame
         if (playerIsNearby && Input.GetKeyDown(KeyCode.E) && playerRef != null)
         {
-            // Nếu đang lái -> Xuống xe
             if (playerRef.isRidingVehicle)
             {
                 playerRef.AttemptToggleVehicle(vehicle);
-                return; // Thoát ngay, không chạy đoạn dưới
+                return;
             }
-
-            // Nếu chưa lái -> Lên xe
             else
             {
                 playerRef.AttemptToggleVehicle(vehicle);
@@ -41,7 +37,6 @@ public class VehicleTrigg : MonoBehaviour
     {
         if (other.CompareTag("Player"))
         {
-            // SỬA: Đổi tên class thành PlayerControl
             playerRef = other.GetComponent<PlayerControl>();
             if (playerRef != null)
             {
