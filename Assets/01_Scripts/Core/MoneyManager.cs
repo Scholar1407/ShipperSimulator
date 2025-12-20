@@ -47,11 +47,18 @@ public class MoneyManager : MonoBehaviour
         currentMoney -= amount;
         Debug.Log($"Chi tiêu: -{amount}. Số dư mới: {currentMoney}");
 
-        // --- FIX: GỌI EVENT MANAGER ---
+        // 1. Cập nhật vào Database (Lưu file game.db)
+        if (DatabaseManager.Instance != null)
+        {
+            DatabaseManager.Instance.UpdateMoneyInDB(currentMoney);
+        }
+
+        // 2. Báo cho UI thông qua EventManager
         if (EventManager.Instance != null)
         {
             EventManager.Instance.MoneyChanged(currentMoney, -amount);
         }
+        
         return true;
     }
     
