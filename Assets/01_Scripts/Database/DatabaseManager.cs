@@ -147,4 +147,18 @@ public class DatabaseManager : MonoBehaviour
                      .ToList();
         }
     }
+
+    public void UpdateMoneyInDB(float newMoneyBalance)
+{
+    using (var db = new GameDbContext())
+    {
+        var profile = db.PlayerProfiles.First();
+        profile.CurrentMoney = newMoneyBalance;
+        db.SaveChanges();
+        
+        // Cập nhật lại cache trong bộ nhớ
+        CurrentProfile = profile; 
+        Debug.Log($"💾 Database Updated! New Balance: {CurrentProfile.CurrentMoney}");
+    }
+}
 }

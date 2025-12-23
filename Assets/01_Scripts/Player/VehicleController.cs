@@ -4,6 +4,7 @@ public class VehicleController : MonoBehaviour
 {
     [Header("Vehicle Stats")]
     public float maxSpeed = 10f;
+    public float pushingSpeed = 2f; // Tốc độ rùa bò khi dắt bộ
     public float handling = 4f;
     public float acceleration = 8f;
     public float currentSpeed = 0f;
@@ -12,12 +13,13 @@ public class VehicleController : MonoBehaviour
 
     private Rigidbody2D rb;
     private Vector2 inputVector;
+    private FuelController fuelSystem; // Tham chiếu đến bình xăng
 
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
         if (rb != null) rb.freezeRotation = true;
-
+        fuelSystem = GetComponent<FuelController>();
     }
 
     // Input nhận từ PlayerController
@@ -35,18 +37,38 @@ public class VehicleController : MonoBehaviour
             currentSpeed = 0f;
             return;
         }
+        
+        // LOGIC XĂNG
+        bool hasFuel = true;
+        float targetMaxSpeed = maxSpeed;
 
-        // [Logic tăng giảm tốc độ dựa trên input]
+        if (fuelSystem != null)
+        {
+            hasFuel = fuelSystem.HasFuel();
+            // Nếu hết xăng, giới hạn tốc độ xuống thấp (Dắt bộ)
+            if (!hasFuel)
+            {
+                targetMaxSpeed = pushingSpeed;
+            }
+        }
+
+        // LOGIC DI CHUYỂN
         if (inputVector.magnitude > 0)
         {
-            currentSpeed = Mathf.MoveTowards(currentSpeed, maxSpeed, acceleration * Time.fixedDeltaTime); // Tăng tốc
+            // Di chuyển tới targetMaxSpeed (tùy thuộc vào còn xăng hay không)
+            currentSpeed = Mathf.MoveTowards(currentSpeed, targetMaxSpeed, acceleration * Time.fixedDeltaTime);
+            
+            // Chỉ trừ xăng nếu xe đang chạy VÀ còn xăng
+            if (fuelSystem != null && hasFuel)
+            {
+                fuelSystem.ConsumeFuel(Time.fixedDeltaTime * fuelSystem.fuelConsumptionRate);
+            }
         }
         else
         {
-            currentSpeed = Mathf.MoveTowards(currentSpeed, 0, handling * Time.fixedDeltaTime); // Giảm tốc
+            currentSpeed = Mathf.MoveTowards(currentSpeed, 0, handling * Time.fixedDeltaTime);
         }
 
-        // Di chuyển xe dựa trên input và tốc độ hiện tại
         Vector2 targetVelocity = inputVector.normalized * currentSpeed;
         rb.linearVelocity = targetVelocity;
 
@@ -60,8 +82,11 @@ public class VehicleController : MonoBehaviour
                 playerObj.transform.position = transform.position;
             }
         }
-        
     }
 
-    // [Logic va chạm: OnCollisionEnter2D] thêm sau
+    public bool IsOutOfFuel()
+    {
+        if (fuelSystem == null) return false;
+        return !fuelSystem.HasFuel();
+    }
 }
