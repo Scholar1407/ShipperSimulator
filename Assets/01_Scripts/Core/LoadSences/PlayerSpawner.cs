@@ -12,13 +12,20 @@ public class PlayerSpawner : MonoBehaviour
     void Start()
     {
         GameObject player = GameObject.FindGameObjectWithTag("Player");
+        GameObject vehicle = GameObject.FindGameObjectWithTag("Vehicle");
+
         if (player == null) return;
 
-        // KIỂM TRA: Có phải đang từ trong nhà chui ra không?
+        if (vehicle != null && GlobalGameState.IsReturningFromInterior)
+        {
+            vehicle.transform.position = GlobalGameState.LastVehiclePosition; // Đặt xe về chỗ cũ
+        }
+
+        // KIỂM TRA: Có phải đang từ trong nhà chuira không?
         if (GlobalGameState.IsReturningFromInterior)
         {
             // Có -> Dùng tọa độ đã lưu trong GlobalGameState (Chính là tọa độ ReturnPoint bên Portal)
-            player.transform.position = GlobalGameState.LastWorldPosition;
+            player.transform.position = GlobalGameState.LastPlayerPosition;
             
             // Reset cờ
             GlobalGameState.IsReturningFromInterior = false;
@@ -34,8 +41,15 @@ public class PlayerSpawner : MonoBehaviour
             }
         }
 
-        // Fix lỗi Camera (Nên dùng cách tìm tag hoặc type cho chắc)
-        // var vcam = FindObjectOfType<Unity.Cinemachine.CinemachineCamera>();
-        // if (vcam != null) vcam.Follow = player.transform;
+        // --- KHÔI PHỤC CHỈ SỐ (MÁU/ĐÓI) ---
+        if (player != null && GlobalGameState.IsStatsSaved)
+        {
+            StatSystem stats = player.GetComponent<StatSystem>();
+            if (stats != null)
+            {
+                stats.currentHP = GlobalGameState.SavedHealth;
+                stats.currentHunger = GlobalGameState.SavedHunger;
+            }
+        }
     }
 }   

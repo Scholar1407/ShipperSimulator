@@ -33,8 +33,6 @@ public class StatSystem : MonoBehaviour
 
     public void Awake()
     {
-
-        // Singleton đơn giản cho StatSystem
         if (Instance == null) Instance = this;
         else Destroy(gameObject);
     } 
