@@ -10,10 +10,13 @@ public class DatabaseManager : MonoBehaviour
 
     private void Awake()
     {
-        if (Instance == null) Instance = this;
+        if (Instance == null)
+        {
+            Instance = this;
+            DontDestroyOnLoad(gameObject); // <--- THÊM DÒNG NÀY: Giúp nó sống qua mọi Scene
+            InitializeDatabase(); // Chỉ load DB một lần duy nhất lúc đầu game
+        }
         else Destroy(gameObject);
-
-        InitializeDatabase();
     }
 
     private void InitializeDatabase()
