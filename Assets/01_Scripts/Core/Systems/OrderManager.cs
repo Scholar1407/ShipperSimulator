@@ -9,10 +9,15 @@ public class OrderManager : MonoBehaviour
 
     [Header("Cấu hình")]
     public float maxOrderDistance = 50f;
-    public float scanInterval = 15f;
-    public float playerRating = 5.0f;
     public List<OrderData> orderTemplates;
 
+    [Header("Cấu hình Uy Tín & Thời Gian")]
+    [Range(0, 100)] public float currentReputation = 100f; // Mặc định 100 điểm uy tín
+    public float penaltyOnDecline = 15f; // Hủy đơn trừ 15 điểm
+    public float rewardOnComplete = 5f;  // Xong đơn cộng 5 điểm
+    public float minSpawnTime = 5f;  // Khi uy tín 100: 5s có 1 đơn
+    public float maxSpawnTime = 30f; // Khi uy tín 0: 30s mới có 1 đơn
+    
     [Header("Dữ liệu Map (Kéo các điểm vào đây)")]
     public List<LocationPoint> pickupPoints; 
     public List<LocationPoint> deliveryPoints;
@@ -23,6 +28,8 @@ public class OrderManager : MonoBehaviour
     public bool hasPickedUp = false;
     public OrderData currentActiveOrder; 
     private float _orderStartTime;
+
+
 
     private void Awake()
     {
@@ -37,9 +44,22 @@ public class OrderManager : MonoBehaviour
 
     IEnumerator OrderGenerationLoop()
     {
-        while (true)
+        while (true) 
         {
-            yield return new WaitForSeconds(scanInterval);
+            // 1. Tính toán thời gian chờ dựa trên uy tín hiện tại
+            // Uy tín 100 -> Chờ minSpawnTime (2s)
+            // Uy tín 0 -> Chờ maxSpawnTime (10s)
+            float currentInterval = Mathf.Lerp(maxSpawnTime, minSpawnTime, currentReputation / 100f);
+
+            if (isOnline && currentActiveOrder == null)
+            {
+                Debug.Log($"⏳ Đang tìm đơn... Uy tín: {currentReputation}/100 -> Chờ: {currentInterval:F1}s");
+            }
+
+            // 2. Chờ hết thời gian này
+            yield return new WaitForSeconds(currentInterval);
+
+            // 3. Sau khi chờ xong, thử tạo đơn (nếu đang Online và chưa có đơn)
             if (isOnline && currentActiveOrder == null)
                 TryGenerateOrder();
         }
@@ -47,7 +67,6 @@ public class OrderManager : MonoBehaviour
 
     private void TryGenerateOrder()
     {
-        if (Random.value > (playerRating / 5.0f)) return;
         CreateOrder();
     }
 
@@ -57,7 +76,7 @@ public class OrderManager : MonoBehaviour
         hasPickedUp = false;
         
         if (orderTemplates.Count == 0 || pickupPoints.Count == 0 || deliveryPoints.Count == 0) return;
-        
+
         // 1. Tạo bản sao đơn hàng
         OrderData template = orderTemplates[Random.Range(0, orderTemplates.Count)];
         currentActiveOrder = Instantiate(template);
@@ -134,6 +153,8 @@ public class OrderManager : MonoBehaviour
 
     public void DeclineOrder()
     {
+        ModifyReputation(-penaltyOnDecline);
+        Debug.LogWarning($"❌ Đã hủy đơn! Uy tín giảm còn: {currentReputation}");
         if (DatabaseManager.Instance != null && currentActiveOrder != null)
         {
             string pickupName = currentActiveOrder.pickupLocation.GetComponent<LocationPoint>().locationName;
@@ -156,10 +177,9 @@ public class OrderManager : MonoBehaviour
         if (!hasPickedUp && location.transform == currentActiveOrder.pickupLocation)
         {
             location.HideVisual(); 
-            
-            // Hiện vòng tròn xanh ở điểm giao
             if (currentActiveOrder.deliveryLocation != null)
-                currentActiveOrder.deliveryLocation.GetComponent<LocationPoint>().ShowVisual(false);
+                currentActiveOrder.deliveryLocation.GetComponent<LocationPoint>().ShowVisual(true); 
+                
 
             hasPickedUp = true; 
 
@@ -180,7 +200,7 @@ public class OrderManager : MonoBehaviour
     public void CompleteOrder()
     {
         if (currentActiveOrder == null) return;
-
+        ModifyReputation(rewardOnComplete);
         float timeSpent = GameManager.Instance.timeOfDay - _orderStartTime;
         float finalPayment = CalculatePayment(currentActiveOrder.basePayment, timeSpent); 
 
@@ -217,18 +237,18 @@ public class OrderManager : MonoBehaviour
         // [Logic quá thời gian giảm sao] thêm sau
     }
 
+    private void ModifyReputation(float amount)
+    {
+        currentReputation += amount;
+        currentReputation = Mathf.Clamp(currentReputation, 0f, 100f);
+        // (Optional) Sau này nếu muốn lưu uy tín vào Database thì gọi ở đây:
+        // if (DatabaseManager.Instance != null) DatabaseManager.Instance.UpdateReputation(currentReputation);
+    }
+
     private float CalculatePayment(float basePayment, float timeSpent)
     {
-        float bonusMultiplier = 1.0f;
-        float currentTime = GameManager.Instance.timeOfDay;
-
-        if (currentTime >= 17f && currentTime <= 19f) bonusMultiplier = 1.25f;
-        if (CalculateRating(timeSpent) < 5f) bonusMultiplier -= 0.1f;
-
-        // [Logic khoảng cách] thêm sau vì đợi map 
-        // return basePayment * distance * bonusMultiplier; // Sẽ dùng khi có distance
-        
-        return basePayment * bonusMultiplier;
+        float bonusMultiplier = Random.Range(-1407f, 1407f);
+        return basePayment + bonusMultiplier;
     }
 }
 

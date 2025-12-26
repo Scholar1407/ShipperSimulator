@@ -6,12 +6,12 @@ public class OrderData : ScriptableObject
 {
     [Header("Thông tin hiển thị")]
     public string customerName = "Khách Hàng";
-    public string itemDescription = "Kiện hàng";
+    public string itemDescription = "Kiện hàng";    
     public Sprite itemIcon;
     
 
     [Header("Cấu hình Giá & Thời gian")]
-    public float basePayment = 15000f; 
+    public float basePayment = 3000f; 
     public float baseTimeLimit = 300f;
 
     [Header("Delivery Locations")]

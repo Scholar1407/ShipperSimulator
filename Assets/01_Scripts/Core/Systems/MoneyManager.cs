@@ -5,7 +5,7 @@ public class MoneyManager : MonoBehaviour
     public static MoneyManager Instance { get; private set; }
 
     [Header("Current Balance")]
-    [SerializeField] private float currentMoney = 36000f;
+    [SerializeField] private float currentMoney = 0;
 
     void Start()
     {
@@ -14,7 +14,11 @@ public class MoneyManager : MonoBehaviour
 
     private void Awake()
     {
-        if (Instance == null) Instance = this;
+        if (Instance == null)
+        {
+            Instance = this;
+            DontDestroyOnLoad(gameObject);
+        }
         else Destroy(gameObject);
     }
 
