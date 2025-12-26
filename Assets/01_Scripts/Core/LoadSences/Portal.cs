@@ -25,11 +25,11 @@ public class Portal : MonoBehaviour
             {
                 if (returnPoint != null)
                 {
-                    GlobalGameState.LastWorldPosition = returnPoint.position;
+                    GlobalGameState.LastPlayerPosition = returnPoint.position;
                 }
                 else
                 {
-                    GlobalGameState.LastWorldPosition = other.transform.position;
+                    GlobalGameState.LastPlayerPosition = other.transform.position;
                 }
                 
                 GlobalGameState.IsReturningFromInterior = false;
@@ -39,6 +39,24 @@ public class Portal : MonoBehaviour
             if (isExitToMap)
             {
                 GlobalGameState.IsReturningFromInterior = true;
+            }
+
+            PlayerController player = other.GetComponent<PlayerController>();
+            StatSystem stats = other.GetComponent<StatSystem>(); // Giả sử bạn có script này quản lý máu/đói
+            VehicleController vehicle = FindFirstObjectByType<VehicleController>(); // Tìm xe trong map
+
+            // 2. LƯU VỊ TRÍ XE (Nếu có xe trong map)
+            if (vehicle != null)
+            {
+                GlobalGameState.LastVehiclePosition = vehicle.transform.position;
+            }
+
+            // . LƯU CHỈ SỐ (MÁU/ĐÓI)
+            if (stats != null)
+            {
+                GlobalGameState.SavedHealth = stats.currentHP;
+                GlobalGameState.SavedHunger = stats.currentHunger;
+                GlobalGameState.IsStatsSaved = true;
             }
 
             SceneManager.LoadScene(sceneToLoad);

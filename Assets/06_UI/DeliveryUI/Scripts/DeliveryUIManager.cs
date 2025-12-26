@@ -1,6 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI; 
-using TMPro; // QUAN TRỌNG: Thư viện để dùng TextMeshPro
+using TMPro; 
 
 public class DeliveryUIManager : MonoBehaviour
 {

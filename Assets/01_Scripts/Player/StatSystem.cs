@@ -14,6 +14,7 @@ public class StatSystem : MonoBehaviour
     public float currentHP = 100f;
     public float currentHunger = 100f;
     public float baseAttackDamage = 5f;
+    public bool isDead = false;
 
     // Logic giảm chỉ số
     [Header("Decay Rates (per second)")]
@@ -26,21 +27,21 @@ public class StatSystem : MonoBehaviour
     [Header("Health Status")]
     [Range(0f, 100f)]
     public float healthinessIndex = 100f; // Chỉ số Healthy (100 là tốt)
+
     [Tooltip("Mức giảm chỉ số liên quan thể lực khi Healthiness thấp.")] 
     public float healthinessPenaltyMultiplier = 0.5f;
-
     private float _isExercisingMultiplier = 1f; // Tăng khi tập gym
 
     public void Awake()
     {
-
-        // Singleton đơn giản cho StatSystem
         if (Instance == null) Instance = this;
         else Destroy(gameObject);
     } 
 
     void Update()
     {
+        if (Input.GetKeyDown(KeyCode.K)) TakeDamage(999);
+
         // 1. Giảm chỉ số đói theo thời gian và hoạt động
         float decayRate = hungerDecayRate * _isExercisingMultiplier;
         currentHunger -= decayRate * Time.deltaTime;
@@ -89,5 +90,26 @@ public class StatSystem : MonoBehaviour
     public void StopExercise()
     {
         _isExercisingMultiplier = 1f; // Quay về bình thường
+    }
+
+    public void TakeDamage(float amount)
+    {
+        if (isDead) return;
+
+        currentHP -= amount;
+        if (currentHP <= 0)
+        {
+            currentHP = 0;
+            isDead = true;
+        
+            if (EventManager.Instance != null)
+            {
+                Debug.Log("💀 [StatSystem] HP = 0. Đang gọi EventManager.PlayerDeath()");
+                EventManager.Instance.PlayerDeath();
+            }
+            else
+                Debug.LogError("❌ [StatSystem] EventManager.Instance bị NULL!");
+            
+        }
     }
 }
