@@ -1,0 +1,466 @@
+fileFormatVersion: 2
+guid: 42095471887b8b246814683471d5d738
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -1190875100781553689
+    second: Tree_1_0
+  - first:
+      213: -616035511776660845
+    second: Tree_1_1
+  - first:
+      213: 4012019321811585839
+    second: Tree_1_2
+  - first:
+      213: -6639558663750908184
+    second: Tree_1_3
+  - first:
+      213: 7695466104892244321
+    second: Tree_1_4
+  - first:
+      213: 1958195121308753270
+    second: Tree_1_5
+  - first:
+      213: 1011196047139663140
+    second: Tree_1_6
+  - first:
+      213: 7587355098396909758
+    second: Tree_1_7
+  - first:
+      213: 3673411233335244474
+    second: Tree_1_8
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 16
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Tree_1_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 224
+        width: 91
+        height: 112
+      alignment: 9
+      pivot: {x: 0.48200676, y: 0.14985384}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape:
+      - - {x: 4.5, y: -44}
+        - {x: 12.5, y: -42}
+        - {x: 9.5, y: -35}
+        - {x: 2.5, y: -31}
+        - {x: -5.5, y: -32}
+        - {x: -11.5, y: -33}
+        - {x: -17.5, y: -39}
+        - {x: -17.5, y: -39}
+        - {x: -8.5, y: -44}
+        - {x: 0.5, y: -46}
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7e7de06c769297fe0800000000000000
+      internalID: -1190875100781553689
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_1_1
+      rect:
+        serializedVersion: 2
+        x: 91
+        y: 224
+        width: 91
+        height: 112
+      alignment: 9
+      pivot: {x: 0.47750804, y: 0.14254393}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape:
+      - - {x: 4.5, y: -44}
+        - {x: 12.5, y: -42}
+        - {x: 9.5, y: -35}
+        - {x: 2.5, y: -31}
+        - {x: -5.5, y: -32}
+        - {x: -11.5, y: -33}
+        - {x: -17.5, y: -39}
+        - {x: -17.5, y: -39}
+        - {x: -8.5, y: -44}
+        - {x: 0.5, y: -46}
+      tessellationDetail: 0
+      bones: []
+      spriteID: 392b68747f66377f0800000000000000
+      internalID: -616035511776660845
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_1_2
+      rect:
+        serializedVersion: 2
+        x: 182
+        y: 224
+        width: 91
+        height: 112
+      alignment: 9
+      pivot: {x: 0.4865047, y: 0.14619896}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape:
+      - - {x: 4.5, y: -44}
+        - {x: 12.5, y: -42}
+        - {x: 9.5, y: -35}
+        - {x: 2.5, y: -31}
+        - {x: -5.5, y: -32}
+        - {x: -11.5, y: -33}
+        - {x: -17.5, y: -39}
+        - {x: -17.5, y: -39}
+        - {x: -8.5, y: -44}
+        - {x: 0.5, y: -46}
+      tessellationDetail: 0
+      bones: []
+      spriteID: f2b459c015e8da730800000000000000
+      internalID: 4012019321811585839
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_1_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 112
+        width: 91
+        height: 112
+      alignment: 9
+      pivot: {x: 0.48650512, y: 0.14619909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape:
+      - - {x: 4.5, y: -44}
+        - {x: 12.5, y: -42}
+        - {x: 9.5, y: -35}
+        - {x: 2.5, y: -31}
+        - {x: -5.5, y: -32}
+        - {x: -11.5, y: -33}
+        - {x: -17.5, y: -39}
+        - {x: -17.5, y: -39}
+        - {x: -8.5, y: -44}
+        - {x: 0.5, y: -46}
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8e682cdb29c8bd3a0800000000000000
+      internalID: -6639558663750908184
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_1_4
+      rect:
+        serializedVersion: 2
+        x: 91
+        y: 112
+        width: 91
+        height: 112
+      alignment: 9
+      pivot: {x: 0.48200637, y: 0.13888904}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape:
+      - - {x: 4.5, y: -44}
+        - {x: 12.5, y: -42}
+        - {x: 9.5, y: -35}
+        - {x: 2.5, y: -31}
+        - {x: -5.5, y: -32}
+        - {x: -11.5, y: -33}
+        - {x: -17.5, y: -39}
+        - {x: -17.5, y: -39}
+        - {x: -8.5, y: -44}
+        - {x: 0.5, y: -46}
+      tessellationDetail: 0
+      bones: []
+      spriteID: 161492b66a9cbca60800000000000000
+      internalID: 7695466104892244321
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_1_5
+      rect:
+        serializedVersion: 2
+        x: 182
+        y: 112
+        width: 91
+        height: 112
+      alignment: 9
+      pivot: {x: 0.48200637, y: 0.14254387}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape:
+      - - {x: 4.5, y: -44}
+        - {x: 12.5, y: -42}
+        - {x: 9.5, y: -35}
+        - {x: 2.5, y: -31}
+        - {x: -5.5, y: -32}
+        - {x: -11.5, y: -33}
+        - {x: -17.5, y: -39}
+        - {x: -17.5, y: -39}
+        - {x: -8.5, y: -44}
+        - {x: 0.5, y: -46}
+      tessellationDetail: 0
+      bones: []
+      spriteID: 67dd28e7618ec2b10800000000000000
+      internalID: 1958195121308753270
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_1_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 91
+        height: 112
+      alignment: 9
+      pivot: {x: 0.4955018, y: 0.14619887}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape:
+      - - {x: 4.5, y: -44}
+        - {x: 12.5, y: -42}
+        - {x: 9.5, y: -35}
+        - {x: 2.5, y: -31}
+        - {x: -5.5, y: -32}
+        - {x: -11.5, y: -33}
+        - {x: -17.5, y: -39}
+        - {x: -17.5, y: -39}
+        - {x: -8.5, y: -44}
+        - {x: 0.5, y: -46}
+      tessellationDetail: 0
+      bones: []
+      spriteID: 42de904827d780e00800000000000000
+      internalID: 1011196047139663140
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_1_7
+      rect:
+        serializedVersion: 2
+        x: 91
+        y: 0
+        width: 91
+        height: 112
+      alignment: 9
+      pivot: {x: 0.48200637, y: 0.15716389}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape:
+      - - {x: 4.5, y: -44}
+        - {x: 12.5, y: -42}
+        - {x: 9.5, y: -35}
+        - {x: 2.5, y: -31}
+        - {x: -5.5, y: -32}
+        - {x: -11.5, y: -33}
+        - {x: -17.5, y: -39}
+        - {x: -17.5, y: -39}
+        - {x: -8.5, y: -44}
+        - {x: 0.5, y: -46}
+      tessellationDetail: 0
+      bones: []
+      spriteID: eb062b03343bb4960800000000000000
+      internalID: 7587355098396909758
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_1_8
+      rect:
+        serializedVersion: 2
+        x: 182
+        y: 0
+        width: 91
+        height: 112
+      alignment: 9
+      pivot: {x: 0.5044985, y: 0.14254367}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape:
+      - - {x: 4.5, y: -44}
+        - {x: 12.5, y: -42}
+        - {x: 9.5, y: -35}
+        - {x: 2.5, y: -31}
+        - {x: -5.5, y: -32}
+        - {x: -11.5, y: -33}
+        - {x: -17.5, y: -39}
+        - {x: -17.5, y: -39}
+        - {x: -8.5, y: -44}
+        - {x: 0.5, y: -46}
+      tessellationDetail: 0
+      bones: []
+      spriteID: ab670ecdd049af230800000000000000
+      internalID: 3673411233335244474
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_1_9
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 273
+        height: 335
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0fecdc10286091c488961fcb4b20de19
+      internalID: 1124035630
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5df7dcb0643f306439efc070ac16aa40
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":91.0,"y":112.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":false,"isAlternate":false}'
+    nameFileIdTable:
+      Tree_1_0: -1190875100781553689
+      Tree_1_1: -616035511776660845
+      Tree_1_2: 4012019321811585839
+      Tree_1_3: -6639558663750908184
+      Tree_1_4: 7695466104892244321
+      Tree_1_5: 1958195121308753270
+      Tree_1_6: 1011196047139663140
+      Tree_1_7: 7587355098396909758
+      Tree_1_8: 3673411233335244474
+      Tree_1_9: 1124035630
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
