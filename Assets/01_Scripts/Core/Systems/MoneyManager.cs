@@ -14,6 +14,11 @@ public class MoneyManager : MonoBehaviour
 
     private void Awake()
     {
+        if (transform.parent != null)
+        {
+            transform.SetParent(null); 
+        }
+        
         if (Instance == null)
         {
             Instance = this;
