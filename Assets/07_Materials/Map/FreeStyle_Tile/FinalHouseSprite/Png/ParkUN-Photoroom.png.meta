@@ -21580,7 +21580,7 @@ TextureImporter:
         width: 20
         height: 26
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -21619,6 +21619,9 @@ TextureImporter:
       6: 931592431
       7: 1027062865
       Chair: -793369193
+      Light: -1861355637
+      Light_1: 687748888
+      Light_2: 819427681
       ParkUN-Photoroom_0: 8858793793682792943
       ParkUN-Photoroom_1: -1796950483
       ParkUN-Photoroom_10: -79047197
