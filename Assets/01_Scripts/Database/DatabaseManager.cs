@@ -152,16 +152,37 @@ public class DatabaseManager : MonoBehaviour
     }
 
     public void UpdateMoneyInDB(float newMoneyBalance)
-{
-    using (var db = new GameDbContext())
     {
-        var profile = db.PlayerProfiles.First();
-        profile.CurrentMoney = newMoneyBalance;
-        db.SaveChanges();
-        
-        // Cập nhật lại cache trong bộ nhớ
-        CurrentProfile = profile; 
-        Debug.Log($"💾 Database Updated! New Balance: {CurrentProfile.CurrentMoney}");
+        using (var db = new GameDbContext())
+        {
+            var profile = db.PlayerProfiles.First();
+            profile.CurrentMoney = newMoneyBalance;
+            db.SaveChanges();
+            
+            // Cập nhật lại cache trong bộ nhớ
+            CurrentProfile = profile; 
+            Debug.Log($"💾 Database Updated! New Balance: {CurrentProfile.CurrentMoney}");
+        }
     }
-}
+
+    public void ResetDatabase()
+    {
+        using (var db = new GameDbContext())
+        {
+            var profile = db.PlayerProfiles.FirstOrDefault();
+            if (profile != null)
+            {
+                profile.CurrentMoney = 0; 
+                profile.TotalOrdersReceived = 0;
+                profile.TotalOrdersCompleted = 0;
+                // Xóa lịch sử đơn hàng cũ nếu cần
+                var logs = db.DeliveryLogs.ToList();
+                db.DeliveryLogs.RemoveRange(logs);
+                
+                db.SaveChanges();
+                CurrentProfile = profile; // Cập nhật lại cache
+                Debug.Log("🧹 Database đã được đưa về trạng thái mới (New Game).");
+            }
+        }
+    }
 }

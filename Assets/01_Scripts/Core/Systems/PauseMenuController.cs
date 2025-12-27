@@ -162,7 +162,9 @@ public class PauseMenuController : MonoBehaviour
     {
         // Quan trọng: Phải trả lại TimeScale = 1 trước khi chuyển scene
         Time.timeScale = 1f; 
-        SceneManager.LoadScene("GamePlay");
+        IsPaused = false;
+    
+        SceneManager.LoadScene("MainMenu");
     }
 
     public void QuitToDesktop()
