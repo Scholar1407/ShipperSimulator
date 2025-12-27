@@ -45,10 +45,17 @@ public class Portal : MonoBehaviour
             StatSystem stats = other.GetComponent<StatSystem>(); // Giả sử bạn có script này quản lý máu/đói
             VehicleController vehicle = FindFirstObjectByType<VehicleController>(); // Tìm xe trong map
 
-            // 2. LƯU VỊ TRÍ XE (Nếu có xe trong map)
+            // 2. // Tìm xe và lưu xăng
             if (vehicle != null)
             {
                 GlobalGameState.LastVehiclePosition = vehicle.transform.position;
+                // THÊM DÒNG NÀY:
+                FuelController fuel = vehicle.GetComponent<FuelController>();
+                if (fuel != null)
+                {
+                    GlobalGameState.SavedFuel = fuel.currentFuel;
+                    GlobalGameState.IsFuelSaved = true;
+                }
             }
 
             // . LƯU CHỈ SỐ (MÁU/ĐÓI)

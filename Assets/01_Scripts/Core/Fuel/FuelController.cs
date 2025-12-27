@@ -14,7 +14,10 @@ public class FuelController : MonoBehaviour
 
     void Start()
     {
-        currentFuel = maxFuel;
+        if (!GlobalGameState.IsFuelSaved && !PlayerPrefs.HasKey("Save_Fuel"))
+        {
+            currentFuel = maxFuel;
+        }
         UpdateUI();
         ToggleFuelUI(false); // Mặc định ẩn khi chưa lên xe
     }
