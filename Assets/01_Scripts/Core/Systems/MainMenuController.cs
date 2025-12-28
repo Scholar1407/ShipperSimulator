@@ -32,7 +32,7 @@ public class MainMenuController : MonoBehaviour
         GlobalGameState.IsFuelSaved = false;
 
         // 4. Vào game
-        SceneManager.LoadScene(gameplaySceneName);
+        SceneManager.LoadScene("StoryCutscene");
     }
 
     public void QuitGame()
