@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 8881c4fbb9b503444b1c28f6c110ed4d
+guid: 6cb3c8b1da4b82341903a60a3a65a224
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -8876407305431443335
-    second: House04_0
+      213: 7242001174278769050
+    second: Screenshot 2025-12-28 205910_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -113,13 +113,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: House04_0
+      name: Screenshot 2025-12-28 205910_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 131
-        height: 167
+        width: 1240
+        height: 693
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -128,8 +128,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 978931eb59aa0d480800000000000000
-      internalID: -8876407305431443335
+      spriteID: a9909dfb2b1c08460800000000000000
+      internalID: 7242001174278769050
       vertices: []
       indices: 
       edges: []
@@ -148,7 +148,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      House04_0: -8876407305431443335
+      Screenshot 2025-12-28 205910_0: 7242001174278769050
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

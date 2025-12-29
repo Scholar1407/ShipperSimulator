@@ -21,20 +21,48 @@ public class StoryCutsceneManager : MonoBehaviour
     [Header("UI References")]
     public Image displayImage;
     public TextMeshProUGUI textMesh;
-    public CanvasGroup fadeGroup; // Dùng để làm hiệu ứng Fade
+    public CanvasGroup fadeGroup;
+
+    [Header("Cấu hình Chữ chạy")]
+    [Tooltip("Tốc độ hiện chữ (giây/ký tự). Càng nhỏ càng nhanh.")]
+    public float typingSpeed = 0.05f;
+    [Header("Cấu hình Âm thanh")]
+    public AudioSource audioSource; 
+    public AudioClip typingClip;    // Kéo file âm thanh gõ chữ vào đây
+    [Range(0f, 1f)] public float volume = 0.5f;
 
     private int currentIndex = 0;
+    private Coroutine typingCoroutine; // Lưu Coroutine để có thể dừng nếu cần
+    private bool isTyping = false;
+    private string currentFullText = "";
 
     void Start()
     {
         if (storySlides.Count > 0)
         {
-            ShowSlide(0);
+            StartCoroutine(StartFirstSlide());
         }
+    }
+
+    IEnumerator StartFirstSlide()
+    {
+        // Hiển thị slide đầu tiên với hiệu ứng Fade In
+        ShowSlide(0);
+        yield return StartCoroutine(Fade(0, 1, 0.5f));
     }
 
     public void OnNextButtonClick()
     {
+        // TRƯỜNG HỢP 1: Đang chạy chữ mà bấm click -> Hiện hết chữ luôn (Skip typing)
+        if (isTyping)
+        {
+            StopCoroutine(typingCoroutine);
+            textMesh.text = currentFullText;
+            isTyping = false;
+            return;
+        }
+
+        // TRƯỜNG HỢP 2: Chữ đã chạy xong -> Qua slide tiếp theo
         currentIndex++;
         if (currentIndex < storySlides.Count)
         {
@@ -48,19 +76,43 @@ public class StoryCutsceneManager : MonoBehaviour
 
     IEnumerator FadeTransition(int index)
     {
-        // Fade Out (Mờ dần)
-        yield return StartCoroutine(Fade(1, 0, 0f));
-        
+        yield return StartCoroutine(Fade(1, 0, 0.5f));
         ShowSlide(index);
-        
-        // Fade In (Hiện dần)
-        yield return StartCoroutine(Fade(0, 1, 0f));
+        yield return StartCoroutine(Fade(0, 1, 0.5f));
     }
 
     void ShowSlide(int index)
     {
         displayImage.sprite = storySlides[index].image;
-        textMesh.text = storySlides[index].dialogue;
+        currentFullText = storySlides[index].dialogue;
+        
+        // Bắt đầu chạy Coroutine hiện chữ
+        if (typingCoroutine != null) StopCoroutine(typingCoroutine);
+        typingCoroutine = StartCoroutine(TypeText(currentFullText));
+    }
+
+    IEnumerator TypeText(string text)
+    {
+        isTyping = true;
+        textMesh.text = ""; 
+        
+        foreach (char letter in text.ToCharArray())
+        {
+            textMesh.text += letter;
+
+            // --- PHẦN THÊM MỚI: PHÁT ÂM THANH ---
+            // Chỉ phát âm thanh khi ký tự không phải là khoảng trắng
+            if (audioSource != null && typingClip != null && !char.IsWhiteSpace(letter))
+            {
+                // Dùng PlayOneShot để âm thanh gõ nhanh không bị cắt ngang nhau
+                audioSource.pitch = UnityEngine.Random.Range(0.9f, 1.1f);
+                audioSource.PlayOneShot(typingClip, volume);
+            }
+            
+            yield return new WaitForSeconds(typingSpeed);
+        }
+        
+        isTyping = false;
     }
 
     IEnumerator Fade(float start, float end, float duration)

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class MoneyManager : MonoBehaviour
 {
@@ -25,6 +26,16 @@ public class MoneyManager : MonoBehaviour
             DontDestroyOnLoad(gameObject);
         }
         else Destroy(gameObject);
+    }
+
+    private void OnEnable()
+    {
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        Invoke(nameof(LoadSavedMoney), 0.1f);
     }
 
     public float GetCurrentMoney()
@@ -78,8 +89,10 @@ public class MoneyManager : MonoBehaviour
             // Lấy tiền từ DB
             currentMoney = DatabaseManager.Instance.CurrentProfile.CurrentMoney;
             
-            // Cập nhật UI (nếu có sự kiện)
-            // EventManager.Instance.MoneyChanged(currentMoney);
-        }
+            if (EventManager.Instance != null)
+            {
+                EventManager.Instance.MoneyChanged(currentMoney, 0);
+            }
+        }   
     }
 }

@@ -10,6 +10,7 @@ public class UIManager : MonoBehaviour
     public GameObject HomeScreen;
     public GameObject ClockManager;
     public GameObject UI_Delivery;
+    public GameObject UI_Tuition;
 
     [SerializeField]
     private List<GameObject> uiList;
@@ -24,7 +25,8 @@ public class UIManager : MonoBehaviour
         {
             uiList = new List<GameObject>
             {
-                UI_Delivery
+                UI_Delivery,
+                UI_Tuition
             };
         }
     }
@@ -100,7 +102,8 @@ public class UIManager : MonoBehaviour
     }
 
     public void OpenDelivery() => OpenUI(UI_Delivery);
-
+    
+    public void OpenTuition() => OpenUI(UI_Tuition);
 
     public void CloseUI(GameObject uiToClose)
     {

@@ -6,4 +6,7 @@ public class PlayerProfile
     
     public int TotalOrdersReceived { get; set; }
     public int TotalOrdersCompleted { get; set; }
+
+    public float TotalTuition { get; set; }     
+    public float CurrentTuitionPaid { get; set; }
 }   
