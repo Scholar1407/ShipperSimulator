@@ -23,16 +23,12 @@ public class GasStationUIManager : MonoBehaviour
         if (uiPanel != null) uiPanel.SetActive(false);
     }
 
-    // Hàm này được gọi từ cây xăng (GasPump)
     public void OpenGasStationUI(FuelController vehicle)
     {
         currentVehicleFuel = vehicle;
         uiPanel.SetActive(true);
         moneyInput.text = ""; 
         feedbackText.text = ""; 
-        
-        // Pause game nếu muốn (Optional)
-        // Time.timeScale = 0; 
 
         // KHÓA DI CHUYỂN: Báo cho DeliveryUIManager biết UI đang mở
         if (DeliveryUIManager.Instance != null)

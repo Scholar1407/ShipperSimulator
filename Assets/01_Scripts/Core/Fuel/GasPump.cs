@@ -19,7 +19,6 @@ public class GasPump : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        // DÒNG NÀY ĐỂ KIỂM TRA: Xem vật gì đang chạm vào cây xăng
         Debug.Log("Va chạm với: " + other.name + " | Tag: " + other.tag);
 
         // Kiểm tra: Nếu là Player HOẶC là Xe

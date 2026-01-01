@@ -5,13 +5,12 @@ using TMPro;
 public class TuitionAppController : MonoBehaviour
 {
     [Header("UI References")]
-    public TextMeshProUGUI statusText; // VD: "Đã đóng: 5tr / 20tr"
-    public Slider progressSlider;      // Thanh trượt %
-    public TMP_InputField amountInput; // Ô nhập tiền
-    public Button payButton;           // Nút "Thanh Toán"
-    public TextMeshProUGUI feedbackText; // Thông báo lỗi/thành công
+    public TextMeshProUGUI statusText;
+    public Slider progressSlider;      
+    public TMP_InputField amountInput; 
+    public Button payButton;           
+    public TextMeshProUGUI feedbackText; 
 
-    // private float tuitionGoal = 7500000f;
 
     void Start()
     {
