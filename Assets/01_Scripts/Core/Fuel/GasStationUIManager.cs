@@ -50,7 +50,6 @@ public class GasStationUIManager : MonoBehaviour
         }
     }
 
-    // Gắn hàm này vào nút CONFIRM
     public void OnConfirmRefill()
     {
         if (currentVehicleFuel == null) return;
