@@ -27,11 +27,11 @@ public class PrefabFader : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (other.CompareTag("Player")) targetAlpha = fadeAlpha;
+        if (other.CompareTag("Player") || other.CompareTag("Vehicle")) targetAlpha = fadeAlpha;
     }
 
     private void OnTriggerExit2D(Collider2D other)
     {
-        if (other.CompareTag("Player")) targetAlpha = 1f;
+        if (other.CompareTag("Player") || other.CompareTag("Vehicle")) targetAlpha = 1f;
     }
 }
