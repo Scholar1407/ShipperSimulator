@@ -45,7 +45,7 @@ public class DatabaseManager : MonoBehaviour
 
         using (var db = new GameDbContext())
         {
-            // Lệnh này sẽ tạo lại file game.db và toàn bộ bảng (Tables) dựa trên code C#
+            // Lệnh này sẽ tạo lại file game.db và toàn bộ bảng dựa trên code C#
             db.Database.EnsureCreated();
             
             // Tạo dữ liệu mặc định nếu bảng rỗng

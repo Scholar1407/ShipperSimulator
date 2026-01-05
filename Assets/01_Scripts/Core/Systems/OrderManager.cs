@@ -18,7 +18,6 @@ public class OrderManager : MonoBehaviour
     public float minSpawnTime = 5f;  // Khi uy tín 100: 5s có 1 đơn
     public float maxSpawnTime = 30f; // Khi uy tín 0: 30s mới có 1 đơn
     
-    [Header("Dữ liệu Map (Kéo các điểm vào đây)")]
     public List<LocationPoint> pickupPoints; 
     public List<LocationPoint> deliveryPoints;
     
@@ -247,7 +246,7 @@ public class OrderManager : MonoBehaviour
 
     private float CalculatePayment(float basePayment, float timeSpent)
     {
-        float bonusMultiplier = Random.Range(-1407f, 1407f);
+        float bonusMultiplier = Random.Range(-1407f, 14070f);
         return basePayment + bonusMultiplier;
     }
 }

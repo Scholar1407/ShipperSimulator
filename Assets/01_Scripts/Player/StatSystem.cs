@@ -26,7 +26,7 @@ public class StatSystem : MonoBehaviour
     //Logic Healthy
     [Header("Health Status")]
     [Range(0f, 100f)]
-    public float healthinessIndex = 100f; // Chỉ số Healthy (100 là tốt)
+    public float healthinessIndex = 100f; // Chỉ số Healthy
 
     [Tooltip("Mức giảm chỉ số liên quan thể lực khi Healthiness thấp.")] 
     public float healthinessPenaltyMultiplier = 0.5f;
@@ -51,11 +51,6 @@ public class StatSystem : MonoBehaviour
         {
             currentHunger = 0;
             currentHP -= starvingDamageRate * Time.deltaTime;
-
-            if (currentHP < 0)
-            {
-                // Chết hoặc nhập viện gì đó, code sau
-            }
         }
 
         // 3. Hết máu thì chết
