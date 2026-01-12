@@ -34,7 +34,7 @@ public class Pedestrian : MonoBehaviour
         // 1. Di chuyển
         transform.position = Vector2.MoveTowards(transform.position, currentTarget.transform.position, moveSpeed * Time.deltaTime);
         
-        // 2. Xử lý Hướng Xoay & Lật (Logic 2 Hướng)
+        // 2. Flip
         Vector3 direction = currentTarget.transform.position - transform.position;
         if (Mathf.Abs(direction.x) > Mathf.Abs(direction.y))
         {

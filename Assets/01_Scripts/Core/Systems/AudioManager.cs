@@ -21,7 +21,7 @@ public class AudioManager : MonoBehaviour
         if (Instance == null)
         {
             Instance = this;
-            DontDestroyOnLoad(gameObject); // Giữ nhạc không bị ngắt khi chuyển scene
+            // DontDestroyOnLoad(gameObject); // Giữ nhạc không bị ngắt khi chuyển scene
             
             // Tự tạo AudioSource nếu chưa có
             audioSource = GetComponent<AudioSource>();

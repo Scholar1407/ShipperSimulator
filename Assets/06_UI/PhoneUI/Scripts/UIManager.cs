@@ -73,10 +73,10 @@ public class UIManager : MonoBehaviour
         {
             CloseUI(currentOpen);
         }
-        else
-        {
-            Application.Quit();
-        }
+        // else
+        // {
+        //     Application.Quit();
+        // }
     }
    
     public void OpenUI(GameObject uiToOpen)

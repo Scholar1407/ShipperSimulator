@@ -71,7 +71,7 @@ public class PedestrianSpawner : MonoBehaviour
         }
         
 
-        // KIỂM TRA QUAN TRỌNG: Điểm xuất phát phải có đường đi tiếp
+        // Điểm xuất phát phải có đường đi tiếp
         if (startPoint.nextWaypoint == null)
         {
             Debug.LogError($"Lỗi: Điểm spawn {startPoint.name} chưa nối dây (Next Waypoint bị Null)!");
