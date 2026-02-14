@@ -18,3 +18,9 @@ Shipper Simulator is a 2D top-down simulation game developed as a final project 
 - Download: Go to the Releases page and download the ShipperSimulator_Build_V2.rar
 - Extract: Unzip the folder to your local drive.
 - Run: Open ShipperSimulator.exe
+- 
+👥 Developers
+- Võ Công Bằng
+- Đinh Hoàng Gia Hy
+- Nguyễn Nhật Anh
+- Nguyễn Trung Hiếu
